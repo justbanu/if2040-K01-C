@@ -1,0 +1,17 @@
+# Build output
+/out/
+/bin/
+/build/
+/target/
+*.class
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# OS junk
+.DS_Store
+Thumbs.db
