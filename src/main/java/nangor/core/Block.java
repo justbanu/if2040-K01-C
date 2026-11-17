@@ -1,4 +1,6 @@
 package nangor.core;
+import java.util.Optional;
+import java.util.random.RandomGenerator;
 
 enum Block {
     INDESTRUCTIBLE('#'),
@@ -15,6 +17,15 @@ enum Block {
         return this == DESTRUCTIBLE
                 || (this == REINFORCED && type == BombType.PUMPED);
     }
+
+    Optional<PowerUpType> rollPowerUp(RandomGenerator random) {
+    if (this != DESTRUCTIBLE || random.nextDouble() >= 0.30) {
+        return Optional.empty();
+    }
+
+    PowerUpType[] types = PowerUpType.values();
+    return Optional.of(types[random.nextInt(types.length)]);
+}
 }
 
 /* abangku abang sol
