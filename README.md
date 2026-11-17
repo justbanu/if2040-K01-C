@@ -40,6 +40,10 @@ tersedia. Target build dan run di atas memakai nama kelas utama yang direncanaka
 | Muhammad Rizqi Azhar | `feature/f05-enemies-draco` | Musuh biasa, strategi gerak, dan boss Draco (F05). |
 | Herlambang Setiaji Prabowo | `feature/f08-f09-ui` | Skor, HUD, tampilan terminal, integrasi, pengujian, dan dokumentasi (F08, F09 UI). |
 
+Untuk Milestone 1, setiap anggota menyusun class diagram untuk bagian yang
+menjadi tanggung jawabnya. Diagram tiap bagian menjadi bahan untuk dokumen
+rancangan struktur objek kelompok.
+
 ## Status fitur Milestone 1
 
 | Fitur | Status |
@@ -52,8 +56,8 @@ tersedia. Target build dan run di atas memakai nama kelas utama yang direncanaka
 | F05 Enemy dan Draco | Kerangka `Enemy` masih di feature branch. Perilaku musuh biasa dan Draco masih dikerjakan. |
 | F06 Power-Up | Jenis item dan peluang drop sudah masuk `integration`. Pengambilan dan penerapan efek masih perlu diintegrasikan dan diuji. |
 | F07 Map | Layout Green Garden sudah ada di branch Enemy. Pemuatan, validasi, dan pemakaian map di game masih dikerjakan. |
-| F08 Score | Sistem skor belum masuk `integration`. |
-| F09 Game Flow | Command, state, dan pemetaan input sudah masuk `integration`. Game loop, tampilan terminal, dan alur permainan lengkap masih menyusul. |
+| F08 Score | Implementasi sistem skor dijadwalkan untuk Milestone 2. |
+| F09 Game Flow | Command, state, dan pemetaan input sudah masuk `integration`. Implementasi HUD dan tampilan terminal dijadwalkan untuk Milestone 2. Game loop dan alur permainan lengkap masih perlu diintegrasikan. |
 
 ## Struktur repo
 
