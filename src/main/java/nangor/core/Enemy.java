@@ -1,3 +1,6 @@
+
+import javax.swing.text.Position;
+
 public abstract  class Enemy {
 
     private Position position;
@@ -10,7 +13,7 @@ public abstract  class Enemy {
         this.position = position;
         this.hp = hp;
         this.speed = speed;
-        this.scoreValue
+        this.scoreValue;
     }
 
     public Position getPosition() { 
@@ -22,11 +25,11 @@ public abstract  class Enemy {
     }
 
     public int getHealth() { 
-        return health; 
+        return hp; 
     }
 
     protected void setHealth(int health) { 
-        this.health = health; 
+        this.hp = health; 
     }
 
     public double getSpeed() { 
@@ -46,39 +49,39 @@ public abstract  class Enemy {
     }
 
     public boolean isAlive() { 
-        return active && health > 0; 
+        return active && hp > 0; 
     }
 
-    /**
-     * TODO 19 (mudah): kurangi health.
-     *   - Kalau musuh sudah tidak hidup, abaikan (return).
-     *   - health = health - amount.
-     *   - Kalau health <= 0: health = 0 dan active = false.
-     * @param amount besar damage
-     */
+
     public void takeDamage(int amount) {
-        throw new UnsupportedOperationException("TODO 19");
+        if (!isAlive()) {
+            return;
+        }
+        hp -= amount;
+        if (hp <= 0) {
+            hp = 0;
+            active = false;
+        }
     }
 
-    /**
-     * TODO 20 (mudah): kontak dengan Player.
-     * Kalau musuh hidup, player hidup, dan posisi musuh == posisi player -> player.loseLife().
-     * @param player Player yang dicek
-     */
     public void checkContact(PlayerView player) {
-        throw new UnsupportedOperationException("TODO 20");
+        if (player == null || !isAlive() || !player.isAlive()){
+            return;
+        }
+
+        if (position.equals(player.getPosition())){
+            player.loseLife();
+        }
     }
 
-    /**
-     * TODO 21 (mudah): geser 1 tile ke arah dir kalau bisa.
-     *   Position target = position.translate(dir);
-     *   Kalau map.isWalkable(target) -> position = target, return true. Kalau tidak -> return false.
-     * @param dir arah
-     * @param map map
-     * @return true kalau berhasil pindah
-     */
     protected boolean tryMove(Direction dir, GameMap map) {
-        throw new UnsupportedOperationException("TODO 21");
+        Position target = position.translate(dir);
+
+        if(map.isWalkable(target)){
+            position = target;
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -102,7 +105,7 @@ public abstract  class Enemy {
      * @return true kalau berhasil melangkah
      */
     protected boolean stepToward(Position target, GameMap map) {
-        throw new UnsupportedOperationException("TODO 22");
+       return false;
     }
 
     public abstract void update();
