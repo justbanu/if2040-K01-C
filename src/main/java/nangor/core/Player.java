@@ -52,6 +52,8 @@ final class Player extends Entity {
         return true;
     }
 
+    void collect(PowerUpType type) {
+        java.util.Objects.requireNonNull(type);
         switch (type) {
             case BOMB_UP -> bombCapacity = Math.min(MAX_CAPACITY, bombCapacity + 1);
             case FIRE_UP -> blastRange = Math.min(MAX_RANGE, blastRange + 1);
