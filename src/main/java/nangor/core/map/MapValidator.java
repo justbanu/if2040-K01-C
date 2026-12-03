@@ -1,14 +1,13 @@
 package nangor.core.map;
 
-import nangor.core.Direction;
-import nangor.core.Position;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import nangor.core.Direction;
+import nangor.core.Position;
 
 //F00.3 cek aturan map
 public class MapValidator {
@@ -45,7 +44,7 @@ public class MapValidator {
         }
     }
 
-    // true kalo bisa sampai goal (BFS)
+    // true kalo bisa sampai goal
     static boolean canReach(MapDefinition map, Position start, Position goal) {
         Queue<Position> queue = new ArrayDeque<>();  // antrian posisi yang akan dikunjungi
         Set<Position> visited = new HashSet<>();     // posisi yang sudah pernah dimasukkan antrian
