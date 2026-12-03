@@ -1,41 +1,18 @@
 package nangor.core;
 
+/** Factory Method: each concrete type creates a bomb with its own fuse policy. */
 public enum BombType {
-    NORMAL('o', 1, 3_000),
-    PUMPED('O', 2, 4_500),
-    REMOTE('@', 1, -1);
-
+    NORMAL('o', 1) {
+        @Override Bomb create(long id, Player player, long now) { return new NormalBomb(id, player, now); }
+    },
+    PUMPED('O', 2) {
+        @Override Bomb create(long id, Player player, long now) { return new PumpedBomb(id, player, now); }
+    },
+    REMOTE('@', 1) {
+        @Override Bomb create(long id, Player player, long now) { return new RemoteBomb(id, player); }
+    };
     public final char symbol;
     public final int damage;
-    private final long fuseMillis;
-
-    BombType(char symbol, int damage, long fuseMillis) {
-        this.symbol = symbol;
-        this.damage = damage;
-        this.fuseMillis = fuseMillis;
-    }
-
-    boolean isFuseDue(long placedAt, long now) {
-        return fuseMillis >= 0 && now - placedAt >= fuseMillis;
-    }
-    Bomb create(long id, Player player, long now) {
-    return switch (this) {
-        case NORMAL -> new NormalBomb(id, player, now);
-        case PUMPED -> new PumpedBomb(id, player, now);
-        case REMOTE -> new RemoteBomb(id, player, now);
-    };
+    BombType(char symbol, int damage) { this.symbol = symbol; this.damage = damage; }
+    abstract Bomb create(long id, Player player, long now);
 }
-}
-
-/* commit 1
-Polanya sama kayak PowerUpType, cuma sekarang tiap pilihan menyimpan dua nilai. 
-Contohnya PUMPED('O', 2) berarti simbolnya O di terminal dan damage-nya 2 saat mengenai boss yang sedang rentan.
- Nanti NormalBomb, PumpedBomb, dan RemoteBomb yang menentukan kapan masing-masing bom meledak
-*/
-
-
-/* commit 2
-Polanya sama kayak PowerUpType, cuma sekarang tiap pilihan menyimpan dua nilai. 
-Contohnya PUMPED('O', 2) berarti simbolnya O di terminal dan damage-nya 2 saat mengenai boss yang sedang rentan.
-Nanti NormalBomb, PumpedBomb, dan RemoteBomb yang menentukan kapan masing-masing bom meledak
-*/

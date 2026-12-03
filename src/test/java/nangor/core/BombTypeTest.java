@@ -12,14 +12,10 @@ public final class BombTypeTest {
     }
 
     private static void check(BombType type, long now, boolean expected) {
-        if (type.isFuseDue(1_000, now) != expected) {
+        Player player = new Player(1, new Position(2, 3));
+        Bomb bomb = type.create(2, player, 1_000);
+        if (bomb.due(now) != expected) {
             throw new AssertionError(type + " salah pada waktu " + now);
         }
     }
 }
-
-
-/*
-Semua skenario menganggap bom dipasang pada 1_000 ms. Tes sebelum dan tepat 
-saat fuse habis bisa menangkap kesalahan kecil seperti memakai > padahal harus >=.
-*/
