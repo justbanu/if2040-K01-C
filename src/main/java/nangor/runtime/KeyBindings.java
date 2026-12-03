@@ -7,42 +7,46 @@ import nangor.core.GameState;
 
 public final class KeyBindings {
     public static final int UP = 1000, RIGHT = 1001, DOWN = 1002, LEFT = 1003;
-    public static final int EOF = -1;
-    public static final int CTRL_C = 3;
-
     private KeyBindings() { }
 
-    public static GameCommand decode(int key, GameState state) {
-        if (key == EOF || key == CTRL_C) return GameCommand.Action.EXIT;
-        int c = isArrow(key) ? key : Character.toLowerCase(key);
-        if (state == GameState.MENU) return menu(c);
-        if (state == GameState.HELP) return GameCommand.Action.BACK; 
-        if (state.offersRestart()) return afterGame(c);
-        return playing(c);
+    public static GameCommand decode(int key, GameState state, boolean cooperative) {
+        if (state == GameState.PLAYING && cooperative) {
+            int normalized = key >= UP && key <= LEFT ? key : Character.toLowerCase(key);
+            GameCommand command = switch (normalized) {
+                case UP -> new GameCommand.Move(Direction.UP);
+                case RIGHT -> new GameCommand.Move(Direction.RIGHT);
+                case DOWN -> new GameCommand.Move(Direction.DOWN);
+                case LEFT -> new GameCommand.Move(Direction.LEFT);
+                case '\r', '\n' -> GameCommand.Action.PLACE;
+                case '/' -> GameCommand.Action.DETONATE;
+                case 'j' -> new GameCommand.Select(BombType.NORMAL);
+                case 'k' -> new GameCommand.Select(BombType.PUMPED);
+                case 'l' -> new GameCommand.Select(BombType.REMOTE);
+                case 'c' -> GameCommand.Action.SHIELD;
+                default -> null;
+            };
+            if (command != null) return new GameCommand.ForPlayer(1, command);
+        }
+        return decode(key, state);
     }
 
-    private static boolean isArrow(int key) { return key >= UP && key <= LEFT; }
-
-    private static GameCommand menu(int c) {
-        return switch (c) {
+    public static GameCommand decode(int key, GameState state) {
+        if (key == -1 || key == 3) return GameCommand.Action.EXIT;
+        int c = key >= UP && key <= LEFT ? key : Character.toLowerCase(key);
+        if (state == GameState.MENU) return switch (c) {
             case '1', '\r', '\n' -> GameCommand.Action.START;
             case '2', 'h' -> GameCommand.Action.HELP;
             case '3', 'q' -> GameCommand.Action.EXIT;
             default -> GameCommand.Action.INVALID;
         };
-    }
-
-    private static GameCommand afterGame(int c) {
-        return switch (c) {
+        if (state == GameState.HELP) return GameCommand.Action.BACK;
+        if (state == GameState.PAUSED || state == GameState.WIN || state == GameState.LOSE) return switch (c) {
             case 'p', 'c' -> GameCommand.Action.PAUSE;
             case 'r' -> GameCommand.Action.RESTART;
             case 'm' -> GameCommand.Action.BACK;
             case 'q' -> GameCommand.Action.EXIT;
             default -> GameCommand.Action.INVALID;
         };
-    }
-
-    private static GameCommand playing(int c) {
         return switch (c) {
             case 'w', UP -> new GameCommand.Move(Direction.UP);
             case 'd', RIGHT -> new GameCommand.Move(Direction.RIGHT);
@@ -53,6 +57,7 @@ public final class KeyBindings {
             case '3' -> new GameCommand.Select(BombType.REMOTE);
             case 'b', ' ' -> GameCommand.Action.PLACE;
             case 'q' -> GameCommand.Action.DETONATE;
+            case 'v' -> GameCommand.Action.SHIELD;
             case 'p' -> GameCommand.Action.PAUSE;
             default -> GameCommand.Action.INVALID;
         };
