@@ -32,8 +32,17 @@ public class MapLoader {
      * @throws MapValidationException kalau isi file salah
      */
     public static MapDefinition load(Path path) throws IOException, MapValidationException {
-        List<String> lines = Files.readAllLines(path);
+        return fromLines(Files.readAllLines(path));
+    }
 
+    /**
+     * Bangun MapDefinition dari baris-baris teks, lalu cek valid.
+     * Dipakai load(), Map Maker, dan Random Generator, supaya semuanya divalidasi lewat jalur yang sama.
+     *
+     * @param lines 10 baris, masing-masing 14 karakter
+     * @throws MapValidationException kalau isi map salah
+     */
+    public static MapDefinition fromLines(List<String> lines) throws MapValidationException {
         // 1. Cek ukuran: 10 baris, tiap baris 14 karakter.
         if (lines.size() != MapDefinition.HEIGHT) {
             throw new MapValidationException("Ukuran map harus 14 x 10");

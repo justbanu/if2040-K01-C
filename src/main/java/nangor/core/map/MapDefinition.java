@@ -32,6 +32,20 @@ public MapDefinition(Tile[][] grid, Position playerSpawn, List<Position> enemySp
 
     public Position getPlayerSpawn() { return playerSpawn; }
 
+    /**
+     * Spawn Player 2 untuk mode co-op (B04): tile walkable pertama di sebelah 'P'.
+     * File .map tidak perlu simbol baru. Kalau 'P' dikelilingi block, Player 2 mulai di tile yang sama.
+     */
+    public Position getPlayer2Spawn() {
+        for (Direction d : Direction.values()) {
+            Position next = playerSpawn.translate(d);
+            if (isWalkable(next)) {
+                return next;
+            }
+        }
+        return playerSpawn;
+    }
+
     public List<Position> getEnemySpawns() { return enemySpawns; }
 
     public Position getBossSpawn() { return bossSpawn; }

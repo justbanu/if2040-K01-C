@@ -7,10 +7,10 @@ public abstract class Tile {
     /** Simbol untuk digambar di terminal: '#', 'D', 'R', '.' */
     public abstract char getSymbol();
 
-    /** true kalau Player/Enemy boleh berdiri di sini SEKARANG. */
+    /** true kalau Player/Enemy boleh berdiri di sini*/
     public abstract boolean isWalkable();
 
-    /** true kalau ledakan berhenti di sini SEKARANG. */
+    /** true kalau ledakan berhenti di sini */
     public abstract boolean blocksExplosion();
 
     /**
