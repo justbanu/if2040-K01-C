@@ -5,6 +5,8 @@ import nangor.core.Player;
 import nangor.core.Position;
 import nangor.core.map.MapDefinition;
 
+import java.util.List;
+
 public abstract class Enemy {
 
     private Position position;
@@ -42,11 +44,27 @@ public abstract class Enemy {
         }
     }
 
-    // contact damage
-    public void checkContact(Player player) {
-        if (isAlive() && player.isAlive() && position.equals(player.getPosition())) {
-            player.takeDamage();
+    // contact damage ke semua Player (co-op: bisa 2 Player) yang satu tile dengan musuh
+    public void checkContact(List<Player> players) {
+        for (Player player : players) {
+            if (isAlive() && player.isAlive() && position.equals(player.getPosition())) {
+                player.takeDamage();
+            }
         }
+    }
+
+    /** Player hidup yang paling dekat (Manhattan), atau null kalau semua Player sudah mati. */
+    protected Player nearestAlive(List<Player> players) {
+        Player nearest = null;
+        for (Player player : players) {
+            if (!player.isAlive()) {
+                continue;
+            }
+            if (nearest == null || position.manhattan(player.getPosition()) < position.manhattan(nearest.getPosition())) {
+                nearest = player;
+            }
+        }
+        return nearest;
     }
 
     /** Geser 1 tile ke arah dir kalau tile itu bisa dilewati. */
@@ -101,5 +119,6 @@ public abstract class Enemy {
         return false; // dua arah sama-sama terhalang
     }
 
-    public abstract void update(double dt, MapDefinition map, Player player);
+    /** @param players semua Player (1 untuk single player, 2 untuk co-op) */
+    public abstract void update(double dt, MapDefinition map, List<Player> players);
 }

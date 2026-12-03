@@ -7,8 +7,10 @@ import nangor.core.Position;
 import nangor.core.map.MapDefinition;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 
 public class Draco extends Enemy {
@@ -29,7 +31,7 @@ public class Draco extends Enemy {
     private DracoAttack lastAttack = null;
     private final List<Position> attackTiles = new ArrayList<>(); // dikunci pas warning serangan, dipakai pas attacking
     private boolean vulnerable = false;
-    private boolean playerHit = false;                // supaya 1 serangan maksimal 1 damage
+    private final Set<Player> hitPlayers = new HashSet<>(); // 1 serangan maksimal 1 damage per Player
 
     public Draco(Position spawn) {
         super(spawn, MAX_HEALTH, 0.0, SCORE);
@@ -50,19 +52,25 @@ public class Draco extends Enemy {
     }
 
     @Override
-    public void update(double dt, MapDefinition map, Player player) {
+    public void update(double dt, MapDefinition map, List<Player> players) {
         if (!isAlive()) {
             return;
         }
 
         switch (state) {
-            case IDLE -> updateIdle(map, player);
+            case IDLE -> {
+                // Co-op: serangan diarahkan ke Player hidup terdekat.
+                Player target = nearestAlive(players);
+                if (target != null) {
+                    updateIdle(map, target);
+                }
+            }
             case WARNING -> updateWarning(dt);
-            case ATTACKING -> updateAttacking(dt, player);
+            case ATTACKING -> updateAttacking(dt, players);
             case COOLDOWN -> updateCooldown(dt);
         }
 
-        checkContact(player); // contact damage
+        checkContact(players); // contact damage
         updatePhase();
     }
 
@@ -80,18 +88,20 @@ public class Draco extends Enemy {
     private void updateWarning(double dt) {
         stateTimer += dt;
         if (stateTimer >= WARNING_TIME) {
-            playerHit = false;
+            hitPlayers.clear();
             changeState(DracoState.ATTACKING);
         }
     }
 
-    /** ATTACKING: Player di area serangan kehilangan 1 nyawa (maksimal sekali per serangan). */
-    private void updateAttacking(double dt, Player player) {
+    /** ATTACKING: tiap Player di area serangan kehilangan 1 nyawa (maksimal sekali per serangan). */
+    private void updateAttacking(double dt, List<Player> players) {
         stateTimer += dt;
 
-        if (!playerHit && player.isAlive() && attackTiles.contains(player.getPosition())) {
-            player.takeDamage();
-            playerHit = true;
+        for (Player player : players) {
+            if (!hitPlayers.contains(player) && player.isAlive() && attackTiles.contains(player.getPosition())) {
+                player.takeDamage();
+                hitPlayers.add(player);
+            }
         }
 
         if (stateTimer >= attackDuration(currentAttack)) {

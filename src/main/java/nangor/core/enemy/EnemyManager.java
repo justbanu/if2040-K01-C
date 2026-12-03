@@ -48,11 +48,14 @@ public class EnemyManager {
 
     public Draco getBoss() { return boss; }
 
-    /** Update semua musuh yang masih hidup. Tiap subclass bergerak dengan caranya sendiri. */
-    public void update(double dt, MapDefinition map, Player player) {
+    /**
+     * Update semua musuh yang masih hidup. Tiap subclass bergerak dengan caranya sendiri.
+     * @param players single player: List.of(p1), co-op: List.of(p1, p2)
+     */
+    public void update(double dt, MapDefinition map, List<Player> players) {
         for (Enemy enemy : enemies) {
             if (enemy.isAlive()) {
-                enemy.update(dt, map, player);
+                enemy.update(dt, map, players);
             }
         }
     }

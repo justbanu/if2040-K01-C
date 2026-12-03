@@ -25,16 +25,17 @@ public class ChaseEnemy extends PatrolEnemy {
     public boolean isChasing() { return chasing; }
 
     @Override
-    public void update(double dt, MapDefinition map, Player player) {
+    public void update(double dt, MapDefinition map, List<Player> players) {
         if (!isAlive()) {
             return;
         }
+        // Co-op: yang dikejar Player hidup terdekat.
         // Tembok tidak dihitung: Player di balik tembok yang jaraknya 2 tile tetap terdeteksi.
-        int distance = getPosition().manhattan(player.getPosition());
-        chasing = player.isAlive() && distance <= DETECTION_RANGE;
+        Player target = nearestAlive(players);
+        chasing = target != null && getPosition().manhattan(target.getPosition()) <= DETECTION_RANGE;
 
         if (!chasing) {
-            super.update(dt, map, player); // perilaku patrol biasa dari PatrolEnemy
+            super.update(dt, map, players); // perilaku patrol biasa dari PatrolEnemy
             return;
         }
 
@@ -42,9 +43,9 @@ public class ChaseEnemy extends PatrolEnemy {
         setTimer(getTimer() + dt);
         double interval = 1.0 / getSpeed();
         while (getTimer() >= interval) {
-            stepToward(player.getPosition(), map);
+            stepToward(target.getPosition(), map);
             setTimer(getTimer() - interval);
         }
-        checkContact(player);
+        checkContact(players);
     }
 }

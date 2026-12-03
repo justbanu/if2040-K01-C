@@ -41,7 +41,7 @@ public class PatrolEnemy extends Enemy {
     }
 
     @Override
-    public void update(double dt, MapDefinition map, Player player) {
+    public void update(double dt, MapDefinition map, List<Player> players) {
         if (!isAlive()) {
             return;
         }
@@ -54,6 +54,6 @@ public class PatrolEnemy extends Enemy {
             timer -= interval;
         }
 
-        checkContact(player);
+        checkContact(players);
     }
 }
