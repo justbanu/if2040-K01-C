@@ -32,11 +32,12 @@ public final class Session {
         RespawnService respawn = new RespawnService(world);
         PickupService pickups = new PickupService(world, events, cooperative && !pvp);
         damage = new DamageSystem(world, respawn, pickups, events, pvp);
-        explosions = new ExplosionSystem(world, events);
+        PowerUpPool pool = new PowerUpPool(world);
+        explosions = new ExplosionSystem(world, events, pool);
         bombs = new BombSystem(world, explosions, events, pvp);
         actions = new PlayerActions(world, bombs, damage, pickups, pvp);
         rules = new GameRules(world);
-        spawner = pvp ? new PowerUpSpawner(world) : null;
+        spawner = pvp ? new PowerUpSpawner(world, pool) : null;
 
         if (pvp) {
             addPvpPlayer(map.playerSpawn());

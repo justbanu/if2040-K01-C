@@ -194,7 +194,7 @@ def engine(c, x, y):
     c.line(x + 150, y - 20, x + 190, y - 20)
     row -= s + 30
     c.line(x + 75, row + 30, x + 75, row)
-    box(c, x, row, 150, "rules.*", ["PlayerActions, BombSystem", "ExplosionSystem, DamageSystem", "RespawnService, PickupService", "GameRules, EnemyEnvironment", "PvpRules, PowerUpSpawner"])
+    box(c, x, row, 150, "rules.*", ["PlayerActions, BombSystem", "ExplosionSystem, DamageSystem", "RespawnService, PickupService", "GameRules, EnemyEnvironment", "PvpRules, PowerUpSpawner, PowerUpPool"])
     box(c, x + 190, row, 150, "map.*", ["MapDefinition, MapLoader", "Pathfinder, Position, Block", "generator.RandomMapGenerator", "generator.Difficulty"])
     return row - 84
 
@@ -272,6 +272,7 @@ def booklet():
     d.table([["Block", "Dihancurkan oleh"], ["# Indestructible", "tidak ada"], ["D Destructible", "semua bomb; 30% menjatuhkan power-up"], ["R Reinforced", "hanya Pumped"]], [0.35, 0.65])
     d.table([["Power-up", "Efek (bertahan setelah respawn)"], ["+ Bomb Up", "kapasitas, maksimal 3"], ["f Fire Up", "jangkauan, maksimal 5"],
              ["s Speed Up", "kecepatan +50%, maksimal +100%"], ["r Remote", "membuka Remote Bomb; satu dijamin ada di map"], ["h Heart", "nyawa, maksimal 5"]], [0.3, 0.7])
+    d.para("Hanya power-up yang masih berguna yang bisa muncul: yang sudah maksimal untuk semua pemain tidak muncul lagi, Remote paling banyak sekali per ronde, dan pada akhirnya hanya Heart.", 8.5)
     d.head("Skor")
     d.para("100 per Normal Enemy, 500 untuk Draco. Hanya saat WIN: +100 per nyawa tersisa dan +10 per detik tersisa.")
 
@@ -290,7 +291,7 @@ def booklet():
              ["B04 Co-op", "dua pemain; nyawa dan bomb personal; power-up dibagi ke keduanya; skor dan timer bersama; boleh bertumpuk"],
              ["B05 Pattern", "Strategy, Factory Method, Command, State, Observer (+ Memento)"],
              ["Kreativitas", "mode PvP, perisai aktif, map acak 3 tingkat, efek suara sintesis, high score, edisi browser"]], [0.25, 0.75])
-    d.para("<b>Mode PvP</b> (--pvp, V di menu terminal, atau checkbox di GUI): dua pemain di arena tanpa enemy. Pemain terakhir yang hidup menang. Kena damage tidak respawn, langsung kebal. Kapasitas bomb 3; power-up muncul acak tiap 5-8 detik (maks 3); perisai cooldown 18 s, dipangkas saat menahan ledakan (Normal 3 s, Pumped 1 s, Remote 0); Normal Bomb yang ditendang meledak saat mencapai lawan.", 9)
+    d.para("<b>Mode PvP</b> (--pvp, V di menu terminal, atau checkbox di GUI): dua pemain di arena tanpa enemy. Pemain terakhir yang hidup menang. Kena damage tidak respawn, langsung kebal. Kapasitas bomb 3; power-up muncul acak tiap 5-8 detik (maks 3, tanpa Bomb Up); perisai cooldown 18 s, dipangkas saat menahan ledakan (Normal 3 s, Pumped 1 s, Remote 0); Normal Bomb yang ditendang meledak saat mencapai lawan.", 9)
     d.image("editor.png", 200)
     d.para("Map acak tersedia di Map Maker, menu terminal (G), dan opsi --random. Seed yang sama menghasilkan map yang sama.", 9)
 

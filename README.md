@@ -96,6 +96,10 @@ lain (begitu juga checkbox di GUI).
 - Block: `#` permanen, `D` rapuh (30% menjatuhkan power-up), `R` hanya hancur oleh Pumped.
 - Power-up: `+` kapasitas, `f` jangkauan, `s` kecepatan, `r` remote, `h` nyawa. Pada co-op, power-up yang
   diambil satu pemain juga berlaku untuk pemain lain yang masih hidup; pada PvP hanya untuk pengambilnya.
+- Jenis power-up yang muncul hanya yang masih berguna (`PowerUpPool`): Bomb Up, Fire Up, dan Speed Up tidak
+  muncul lagi bila sudah maksimal untuk semua pemain yang hidup; Remote paling banyak satu per ronde (Remote
+  bawaan map ikut dihitung) dan hanya bila masih ada pemain yang belum memilikinya; Heart selalu bisa muncul.
+  Pada akhirnya hanya Heart yang muncul. Restart mengembalikan semua peluang.
 - Enemy: patrol dan chase (deteksi jarak 3). Draco: 8 HP, fase 2 saat HP <= 4, serangan Fire Breath, Bite,
   Swoop, Wing Gust; peringatan 1 s, cooldown 5 s, rentan 4 s setelah Fire Breath atau Swoop.
 - Skor: 100 per enemy, 500 Draco; saat WIN ditambah 100 per nyawa dan 10 per detik tersisa.
@@ -112,7 +116,7 @@ Dua pemain saling melawan di `config/pvp-arena.map` (14 x 10, tanpa enemy, Draco
 | Damage | tidak respawn; tetap di tile yang sama dan kebal 1,5 s |
 | Bomb | kapasitas awal dan maksimum 3; slot kembali tepat saat bomb meledak, termasuk bomb yang ditendang |
 | Perisai | cooldown 18 s. Bila menahan ledakan, cooldown menjadi paling lama 3 s (Normal), 1 s (Pumped), atau 0 (Remote) |
-| Power-up | muncul acak tiap 5-8 s di lantai kosong (bukan block, bomb, power-up, atau tile pemain), paling banyak 3 |
+| Power-up | muncul acak tiap 5-8 s di lantai kosong (bukan block, bomb, power-up, atau tile pemain), paling banyak 3. Bomb Up tidak pernah muncul karena kapasitas sudah maksimal; jenis lain mengikuti aturan power-up di atas |
 | Bomb Kick | selalu aktif. Normal Bomb yang ditendang langsung meledak saat mencapai lawan; Pumped dan Remote berhenti seperti biasa |
 | Tabrakan | pemain saling menghalangi seperti tembok, tanpa damage |
 
@@ -234,7 +238,9 @@ menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
 - Map buatan dan acak: enemy bergantian chase dan patrol, arena Draco radius dua tile.
 - PvP: hasil seri memakai layar LOSE dengan pesan "Seri.". Normal Bomb yang ditendang meledak di tile tepat
   sebelum lawan; jangkauan minimal 1 sehingga lawan tetap terkena.
-- PvP: power-up acak diambil dari kelima jenis, termasuk Remote dan Heart.
+- PvP: Remote bisa muncul sekali per ronde, jadi hanya satu pemain yang bisa membuka Remote Bomb.
+- Stat dihitung per pemain hidup: pada PvP, Fire Up atau Speed Up baru berhenti muncul setelah kedua pemain
+  masing-masing mencapai batas.
 
 ## Keterbatasan
 - Terminal dan suara baru diuji di macOS; Linux, WSL, dan Windows belum.

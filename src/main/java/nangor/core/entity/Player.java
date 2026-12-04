@@ -100,6 +100,17 @@ public final class Player extends Entity {
 
     public long shieldCooldown(long now) { return Math.max(0, nextShield - now); }
 
+    /** Apakah power-up ini sudah tidak menambah apa pun bagi player. */
+    public boolean maxed(PowerUpType type) {
+        return switch (type) {
+            case BOMB_UP -> bombCapacity >= MAX_CAPACITY;
+            case FIRE_UP -> blastRange >= MAX_RANGE;
+            case SPEED_UP -> speedLevel >= MAX_SPEED_LEVEL;
+            case REMOTE -> remoteUnlocked;
+            case HEART -> lives >= MAX_LIVES;
+        };
+    }
+
     /** Efek bertahan walau player kehilangan nyawa. */
     public void collect(PowerUpType type) {
         switch (type) {

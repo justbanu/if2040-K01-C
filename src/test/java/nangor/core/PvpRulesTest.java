@@ -16,6 +16,7 @@ import nangor.core.map.Direction;
 import nangor.core.map.MapDefinition;
 import nangor.core.map.MapLoader;
 import nangor.core.map.MapValidationException;
+import nangor.core.map.PowerUpType;
 import nangor.core.rules.PvpRules;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -119,10 +120,53 @@ class PvpRulesTest {
     @Test
     void powerUpsArePersonalInPvp() {
         Rig r = pvp();
-        r.world().powerUps().put(at(2, 1), nangor.core.map.PowerUpType.FIRE_UP);
+        r.world().powerUps().put(at(2, 1), PowerUpType.FIRE_UP);
         r.move(Direction.RIGHT);
         assertEquals(2, r.player().blastRange());
         assertEquals(1, r.second().blastRange());
+    }
+
+    /** Mengumpulkan jenis power-up yang muncul; arena dikosongkan tiap kali agar batas 3 tidak menghentikan spawn. */
+    private static List<PowerUpType> spawned(Rig r, int rounds) {
+        List<PowerUpType> seen = new java.util.ArrayList<>();
+        for (int i = 0; i < rounds; i++) {
+            r.advance(PvpRules.POWER_UP_MIN_DELAY_MILLIS + PvpRules.POWER_UP_EXTRA_DELAY_MILLIS);
+            seen.addAll(r.world().powerUps().values());
+            r.world().powerUps().clear();
+        }
+        assertEquals(GameState.PLAYING, r.game.state(), "ronde belum habis waktunya");
+        return seen;
+    }
+
+    private static void max(Player player, PowerUpType type) {
+        for (int i = 0; i < 5; i++) {
+            player.collect(type);
+        }
+    }
+
+    @Test
+    void pvpSpawnsRemoteOnceAndNeverBombUp() {
+        List<PowerUpType> seen = spawned(pvp(), 30);
+        assertFalse(seen.contains(PowerUpType.BOMB_UP), "kapasitas PvP sudah maksimal sejak awal");
+        assertEquals(1, seen.stream().filter(t -> t == PowerUpType.REMOTE).count());
+    }
+
+    @Test
+    void statMaxedForOnlyOnePlayerStillSpawns() {
+        Rig r = pvp();
+        max(r.player(), PowerUpType.FIRE_UP);
+        assertTrue(spawned(r, 30).contains(PowerUpType.FIRE_UP), "P2 belum maksimal");
+    }
+
+    @Test
+    void statsMaxedForBothPlayersLeaveOnlyHeart() {
+        Rig r = pvp();
+        for (Player p : r.world().players()) {
+            max(p, PowerUpType.FIRE_UP);
+            max(p, PowerUpType.SPEED_UP);
+            p.collect(PowerUpType.REMOTE);
+        }
+        assertEquals(java.util.Set.of(PowerUpType.HEART), java.util.Set.copyOf(spawned(r, 30)));
     }
 
     @Test

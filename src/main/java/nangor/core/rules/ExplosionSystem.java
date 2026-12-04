@@ -13,7 +13,6 @@ import nangor.core.map.Block;
 import nangor.core.map.Direction;
 import nangor.core.map.MapDefinition;
 import nangor.core.map.Position;
-import nangor.core.map.PowerUpType;
 import nangor.core.world.World;
 
 /** F03/F04: penyebaran ledakan, penghancuran block, drop power-up, dan chain reaction. */
@@ -22,10 +21,12 @@ public final class ExplosionSystem {
 
     private final World world;
     private final EventBus<GameEvent> events;
+    private final PowerUpPool pool;
 
-    ExplosionSystem(World world, EventBus<GameEvent> events) {
+    ExplosionSystem(World world, EventBus<GameEvent> events, PowerUpPool pool) {
         this.world = world;
         this.events = events;
+        this.pool = pool;
     }
 
     /** Antrean iteratif: tiap bomb meledak tepat sekali sehingga chain selalu berhenti. */
@@ -77,8 +78,7 @@ public final class ExplosionSystem {
     private void destroy(Position p, Block block) {
         world.blocks().remove(p);
         if (block == Block.DESTRUCTIBLE && world.random().nextDouble() < DROP_CHANCE) {
-            PowerUpType[] types = PowerUpType.values();
-            world.powerUps().put(p, types[world.random().nextInt(types.length)]);
+            world.powerUps().put(p, pool.pick());
         }
     }
 }

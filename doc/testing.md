@@ -14,7 +14,7 @@ Lingkungan: Linux, OpenJDK 21.0.13, Maven 3.8.7.
 
 | Perintah | Hasil |
 |---|---|
-| `make test` | 79 tes JUnit lulus, 0 gagal (63 tes lama, 14 tes `PvpRulesTest`, 2 tes baru di `BonusRulesTest` dan `TerminalGameTest`) |
+| `make test` | 86 tes JUnit lulus, 0 gagal (63 tes lama, 17 tes `PvpRulesTest`, 6 tes baru di `BonusRulesTest`, `TerminalGameTest`, dan `PlayerAndBombRulesTest`) |
 | `java -jar target/nangor-blast.jar --plain --pvp --mute` | arena PvP tampil dengan P1 di (1,1), P2 di (12,8), kapasitas bomb 0/3 |
 | `make smoke` | gagal di Linux ("Game did not exit"); kode sebelum mode PvP juga gagal dengan pesan yang sama |
 
@@ -24,6 +24,10 @@ kemunculan power-up, power-up yang tetap personal, kondisi menang, serta co-op d
 bersamaan. Tes co-op di `BonusRulesTest` kini memastikan dua pemain co-op boleh menempati tile yang sama,
 power-up dibagi ke kedua pemain, dan Heart tidak menghidupkan pemain yang sudah habis nyawa.
 `TerminalGameTest` memastikan hanya Spasi yang memasang bomb untuk P1.
+
+Aturan `PowerUpPool`: `PlayerAndBombRulesTest` memastikan block tidak menjatuhkan Remote kedua dan hanya
+menjatuhkan Heart setelah stat pemain maksimal; `PvpRulesTest` memastikan Remote muncul sekali, Bomb Up tidak
+pernah muncul, Fire Up tetap muncul bila baru satu pemain yang maksimal, dan hanya Heart bila keduanya maksimal.
 
 Screenshot di `img/` dirender dari komponen Swing tanpa menampilkan jendela.
 

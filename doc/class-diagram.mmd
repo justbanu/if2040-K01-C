@@ -53,6 +53,9 @@ Session *-- PowerUpSpawner
 Session ..> PvpRules
 DamageSystem ..> PvpRules
 PowerUpSpawner ..> PvpRules
+Session *-- PowerUpPool
+ExplosionSystem --> PowerUpPool
+PowerUpSpawner --> PowerUpPool
 World *-- "many" EntityStore~T~
 MapLoader ..> MapDefinition
 RandomMapGenerator ..> MapLoader

@@ -3,6 +3,7 @@ package nangor.core;
 import static nangor.core.Rig.at;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.Random;
 import nangor.core.bomb.Bomb;
 import nangor.core.bomb.BombType;
@@ -217,13 +218,29 @@ class PlayerAndBombRulesTest {
     @ParameterizedTest
     @ValueSource(doubles = {0.299999, 0.30})
     void dropChanceIsThirtyPercent(double roll) {
-        for (int i = 0; i < PowerUpType.values().length; i++) {
+        // Remote jaminan sudah ada di map, jadi block tidak pernah menjatuhkan Remote kedua.
+        List<PowerUpType> pool = List.of(PowerUpType.BOMB_UP, PowerUpType.FIRE_UP, PowerUpType.SPEED_UP, PowerUpType.HEART);
+        for (int i = 0; i < pool.size(); i++) {
             Rig r = new Rig(new FixedRandom(roll, i));
             r.send(GameCommand.Action.START);
             r.explode(r.addBomb(BombType.NORMAL, r.player(), at(3, 1)));
             Position tile = at(4, 1);
-            assertEquals(roll < 0.3 ? PowerUpType.values()[i] : null, r.world().powerUps().get(tile));
+            assertEquals(roll < 0.3 ? pool.get(i) : null, r.world().powerUps().get(tile));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2, 3})
+    void maxedStatsLeaveOnlyHeart(int selection) {
+        Rig r = new Rig(new FixedRandom(0, selection));
+        r.send(GameCommand.Action.START);
+        for (PowerUpType type : List.of(PowerUpType.BOMB_UP, PowerUpType.FIRE_UP, PowerUpType.SPEED_UP)) {
+            for (int i = 0; i < 5; i++) {
+                r.player().collect(type);
+            }
+        }
+        r.explode(r.addBomb(BombType.NORMAL, r.player(), at(3, 1)));
+        assertEquals(PowerUpType.HEART, r.world().powerUps().get(at(4, 1)));
     }
 
     private static final class FixedRandom extends Random {

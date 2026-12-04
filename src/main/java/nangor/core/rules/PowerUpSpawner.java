@@ -4,16 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import nangor.core.map.MapDefinition;
 import nangor.core.map.Position;
-import nangor.core.map.PowerUpType;
 import nangor.core.world.World;
 
 /** PvP: power-up acak muncul tiap 5–8 detik di tile lantai kosong, paling banyak MAX_POWER_UPS sekaligus. */
 final class PowerUpSpawner {
     private final World world;
+    private final PowerUpPool pool;
     private long nextSpawn;
 
-    PowerUpSpawner(World world) {
+    PowerUpSpawner(World world, PowerUpPool pool) {
         this.world = world;
+        this.pool = pool;
         scheduleNext();
     }
 
@@ -27,9 +28,7 @@ final class PowerUpSpawner {
         }
         List<Position> free = freeTiles();
         if (!free.isEmpty()) {
-            PowerUpType[] types = PowerUpType.values();
-            world.powerUps().put(free.get(world.random().nextInt(free.size())),
-                    types[world.random().nextInt(types.length)]);
+            world.powerUps().put(free.get(world.random().nextInt(free.size())), pool.pick());
         }
     }
 
