@@ -1,5 +1,6 @@
 target/
 web/nangor-blast.jar
+/scripts/
 .venv/
 __pycache__/
 *.log
