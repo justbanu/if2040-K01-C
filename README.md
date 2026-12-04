@@ -1,5 +1,7 @@
 # Nangor Blast: Green Garden
 
+<img src="assets/logo.png" alt="Logo Nangor Blast" width="480">
+
 Permainan Bomberman berbasis Java untuk Tugas Besar IF2010 (Map A, Green Garden). Kalahkan lima Normal Enemy
 dan Draco, lalu masuk pintu keluar sebelum 300 detik habis. Tersedia mode terminal dan GUI, untuk satu pemain
 dua pemain co-op, atau dua pemain PvP di arena terpisah.
