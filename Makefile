@@ -1,28 +1,31 @@
-JAVA ?= java
-JAVAC ?= javac
-JAR ?= jar
+.PHONY: build test run gui web smoke docs clean
 
-SOURCES := $(shell find src/main/java -type f -name '*.java')
-CLASS_DIR := build/classes
-APP_JAR := build/nangor-blast.jar
-MAIN_CLASS := nangor.Main
-MAIN_CLASS_FILE := $(CLASS_DIR)/$(subst .,/,$(MAIN_CLASS)).class
+JAR := target/nangor-blast.jar
+PYTHON ?= python3
 
-.PHONY: all compile build run clean
+build:
+	mvn -q -DskipTests package
 
-all: build
-
-compile:
-	rm -rf "$(CLASS_DIR)"
-	mkdir -p "$(CLASS_DIR)"
-	$(JAVAC) --release 17 -d "$(CLASS_DIR)" $(SOURCES)
-
-build: compile
-	@test -f "$(MAIN_CLASS_FILE)" || { echo "Kelas utama $(MAIN_CLASS) belum tersedia." >&2; exit 1; }
-	$(JAR) --create --file "$(APP_JAR)" --main-class "$(MAIN_CLASS)" -C "$(CLASS_DIR)" . -C . config
+test:
+	mvn -q test
 
 run: build
-	$(JAVA) -jar "$(APP_JAR)"
+	java -jar $(JAR)
+
+gui: build
+	java -jar $(JAR) --gui
+
+web: build
+	cp $(JAR) web/nangor-blast.jar
+
+# Uji keyboard nyata pada pseudo-terminal (macOS/Linux, perlu Python 3).
+smoke: build
+	$(PYTHON) scripts/terminal_smoke.py
+
+# Regenerasi PDF di doc/ (perlu: pip install -r scripts/requirements-docs.txt).
+docs:
+	$(PYTHON) scripts/build_docs.py
 
 clean:
-	rm -rf build
+	mvn -q clean
+	rm -f web/nangor-blast.jar

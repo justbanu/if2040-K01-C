@@ -1,0 +1,75 @@
+classDiagram
+direction TB
+class Entity { <<abstract>> +id() +position() +moveTo(Position) }
+class Player { +loseLife(now) +collect(PowerUpType) }
+class Explosion
+class Bomb { <<abstract>> +due(now)* }
+class TimedBomb { <<abstract>> }
+class Enemy { <<abstract>> +update(now)* +vulnerable(now) +strike() }
+Entity <|-- Player
+Entity <|-- Explosion
+Entity <|-- Bomb
+Entity <|-- Enemy
+Bomb <|-- TimedBomb
+Bomb <|-- RemoteBomb
+TimedBomb <|-- NormalBomb
+TimedBomb <|-- PumpedBomb
+Enemy <|-- NormalEnemy
+Enemy <|-- Draco
+BombType ..> Bomb : create()
+
+class MovementStrategy { <<interface>> +next(Enemy, EnemyContext) }
+MovementStrategy <|.. PatrolStrategy
+MovementStrategy <|.. ChaseStrategy
+NormalEnemy --> MovementStrategy
+class EnemyContext { <<interface>> }
+class BossContext { <<interface>> }
+EnemyContext <|-- BossContext
+BossContext <|.. EnemyEnvironment
+class BossStage { <<abstract>> }
+BossStage <|-- Waiting
+BossStage <|-- Warning
+BossStage <|-- Active
+BossStage <|-- Cooldown
+Draco --> BossStage
+Draco --> AttackPattern
+
+class GameEngine { +accept(GameCommand) +pulseWorld() +pulseEnemies() +snapshot() }
+class GameState { <<enumeration>> }
+class GameCommand { <<interface>> +execute(GameEngine) }
+GameEngine --> GameState
+GameEngine ..> GameCommand
+GameEngine *-- Session
+GameEngine --> NanoClock
+GameEngine --> MapDefinition
+GameEngine ..> GameSnapshot
+Session *-- World
+Session *-- PlayerActions
+Session *-- BombSystem
+Session *-- ExplosionSystem
+Session *-- DamageSystem
+Session *-- GameRules
+World *-- "many" EntityStore~T~
+MapLoader ..> MapDefinition
+RandomMapGenerator ..> MapLoader
+RandomMapGenerator --> Difficulty
+
+class EventBus~E~ { +subscribe(Consumer) +publish(E) }
+GameEngine *-- EventBus~E~
+EventBus~E~ ..> GameEvent
+EventBus~E~ --> EventLogger
+EventBus~E~ --> HighScoreRecorder
+EventBus~E~ --> SoundPlayer
+HighScoreRecorder --> ScoreBoard
+SoundPlayer --> AudioSink
+
+class Renderer { <<interface>> +render(GameSnapshot) }
+Renderer <|.. TerminalRenderer
+Renderer <|.. SwingRenderer
+TerminalGame --> GameEngine
+TerminalGame --> MapRotation
+GameController --> GameEngine
+GameWindow --> GameController
+MapEditor --> MapEditorController
+MapEditorController --> MapDraft
+LoopGroup --> GameEngine

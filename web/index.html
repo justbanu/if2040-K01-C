@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nangor Blast: Green Garden — Web Edition</title>
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111610;
+      --panel: #1b2219;
+      --border: #33402e;
+      --text: #ece7d5;
+      --muted: #b6b09a;
+      --accent: #7ec850;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d281a 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    header {
+      width: min(1100px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button, a.btn {
+      background: #283424;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, a.btn:hover {
+      border-color: var(--accent);
+    }
+    #stage-wrap {
+      position: relative;
+      width: min(1100px, 100%);
+      max-width: 100%;
+      height: 820px;
+      background: #090b08;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    #game-stage {
+      width: 1100px;
+      height: 820px;
+      margin: 0 auto;
+      outline: none;
+    }
+    #loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(9, 11, 8, 0.92);
+      z-index: 20;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.25s ease;
+    }
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #2e3b29;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #status-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    #status-detail {
+      font-size: 0.82rem;
+      color: var(--muted);
+      max-width: 480px;
+    }
+    footer {
+      width: min(1100px, 100%);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 4px 12px;
+    }
+    code {
+      background: #1b2219;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Nangor Blast: Green Garden</h1>
+      <div class="subtitle">Java 17 OOP Swing Game running directly in your browser via WebAssembly (CheerpJ)</div>
+    </div>
+    <div class="actions">
+      <button id="reload-btn" type="button">Restart VM</button>
+    </div>
+  </header>
+
+  <main id="stage-wrap">
+    <div id="loading-overlay">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="status-text">Initializing Java 17 WebAssembly runtime...</div>
+      <div id="status-detail">First load downloads the OpenJDK 17 browser runtime and game JAR (~16 MB). Klik layar game setelah terbuka untuk kontrol keyboard.</div>
+    </div>
+    <div id="game-stage" tabindex="0"></div>
+  </main>
+
+  <footer>
+    <span><strong>P1:</strong> <code>WASD</code> gerak, <code>Space</code> bomb, <code>1/2/3</code> jenis, <code>Q</code> remote, <code>Shift</code> perisai</span>
+    <span><strong>P2 (Co-op):</strong> <code>Arrows</code> gerak, <code>Enter</code> bomb, <code>J/K/L</code> jenis, <code>/</code> remote, <code>Ctrl</code> perisai &bull; <code>P</code>/<code>Esc</code> jeda &bull; <code>M</code> suara</span>
+  </footer>
+
+  <script type="module">
+    const overlay = document.getElementById("loading-overlay");
+    const statusText = document.getElementById("status-text");
+    const statusDetail = document.getElementById("status-detail");
+    const stage = document.getElementById("game-stage");
+    document.getElementById("reload-btn").addEventListener("click", () => window.location.reload());
+    window.addEventListener("keydown", (event) => {
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          event.preventDefault();
+        }
+      }
+    });
+
+    async function launch() {
+      try {
+        statusText.textContent = "Loading Java 17 WebAssembly runtime...";
+        await cheerpjInit({ version: 17 });
+
+        statusText.textContent = "Starting Swing display & loading Nangor Blast JAR...";
+        cheerpjCreateDisplay(-1, -1, stage);
+
+        const basePath = window.location.pathname.endsWith("/")
+          ? window.location.pathname
+          : window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
+        const jarPath = `/app${basePath}nangor-blast.jar`;
+
+        // Hide overlay shortly after JVM launches main & opens the JFrame.
+        const hideTimer = setTimeout(() => overlay.classList.add("hidden"), 2500);
+
+        // /app bersifat read-only; /files disimpan browser, jadi high score ditulis di sana.
+        const exitCode = await cheerpjRunJar(jarPath, "--gui", "--scores", "/files/highscores.txt");
+        clearTimeout(hideTimer);
+        if (exitCode !== 0) {
+          overlay.classList.remove("hidden");
+          statusText.textContent = `Game exited with code ${exitCode}`;
+          statusDetail.textContent = "Check the browser console for details, or click Restart VM.";
+        }
+      } catch (err) {
+        console.error(err);
+        overlay.classList.remove("hidden");
+        statusText.textContent = "Failed to launch Nangor Blast in browser";
+        statusDetail.textContent = err?.message || String(err);
+      }
+    }
+
+    launch();
+  </script>
+</body>
+</html>

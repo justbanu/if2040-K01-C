@@ -1,17 +1,7 @@
-# Build output
-/out/
-/bin/
-/build/
-/target/
-*.class
-
-# VS Code
-.vscode/
-
-# Logs
+target/
+web/nangor-blast.jar
+.venv/
 *.log
-logs/
-
-# OS junk
+*.tmp
 .DS_Store
-Thumbs.db
+config/highscores.txt

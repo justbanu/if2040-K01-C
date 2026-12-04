@@ -1,66 +1,220 @@
-# Nangor Blast
+# Nangor Blast: Green Garden
 
-Nangor Blast adalah game Bomberman satu pemain yang dikembangkan dengan Java untuk
-Tugas Besar IF2010 Pemrograman Berorientasi Objek. Pemain bergerak di arena 14 × 10
-tile, memasang bom, menghancurkan blok, dan mengambil power-up. Targetnya
-mengalahkan semua musuh, termasuk Draco, lalu mencapai pintu keluar sebelum waktu
-habis. Arena yang dikerjakan adalah Green Garden (Map A).
+Permainan Bomberman berbasis Java untuk Tugas Besar IF2010 (Map A, Green Garden). Kalahkan lima Normal Enemy
+dan Draco, lalu masuk pintu keluar sebelum 300 detik habis. Tersedia mode terminal dan GUI, untuk satu pemain
+atau dua pemain co-op.
 
-## Kompilasi dan menjalankan program
+## Kebutuhan
+- JDK 17 atau lebih baru
+- Maven 3.9 (unduhan dependency pertama kali perlu internet)
+- `make`
+- Mode terminal: jendela minimal 80 kolom. Mode GUI: desktop grafis.
+- Opsional: Python 3 untuk `make smoke` dan `make docs`
 
-Kebutuhan untuk build adalah JDK 17 atau lebih baru dan `make`. Pastikan
-`java`, `javac`, dan `jar` tersedia di terminal. Jalankan perintah dari root
-repo.
+## Kompilasi dan menjalankan
 
 | Perintah | Fungsi |
-| --- | --- |
-| `make compile` | Mengompilasi source Java di `src/main/java` ke `build/classes` dengan target Java 17. |
-| `make build` atau `make` | Mengompilasi dan membuat `build/nangor-blast.jar` beserta folder konfigurasi. |
-| `make run` | Melakukan build lalu menjalankan JAR dengan kelas utama `nangor.Main`. |
-| `make clean` | Menghapus folder hasil build. |
+|---|---|
+| `make build` | menghasilkan `target/nangor-blast.jar` (sudah berisi dependency) |
+| `make test` | menjalankan seluruh tes JUnit |
+| `make run` | mode terminal |
+| `make gui` | mode GUI |
+| `make smoke` | uji keyboard nyata pada pseudo-terminal (macOS/Linux) |
+| `make web` | menyalin JAR ke `web/` untuk edisi browser |
+| `make docs` | membuat ulang PDF di `doc/`, lihat [doc/README.md](doc/README.md) |
+| `make clean` | menghapus hasil build |
 
-Untuk build dan menjalankan game setelah integrasi selesai:
+    java -jar target/nangor-blast.jar [--gui | --plain] [--coop] [--no-kick]
+         [--map FILE | --random mudah|normal|sulit] [--mute]
+         [--config DIR] [--scores FILE] [--seed NUMBER]
 
-```sh
-make build
-java -jar build/nangor-blast.jar
-```
+| Opsi | Arti |
+|---|---|
+| `--gui` | buka GUI Swing |
+| `--plain` | terminal tanpa raw mode (input dari pipe, diakhiri Enter) |
+| `--coop` | dua pemain |
+| `--no-kick` | matikan Bomb Kick |
+| `--map FILE` | muat map buatan Map Maker |
+| `--random LEVEL` | mulai dengan map acak |
+| `--mute` | tanpa suara |
+| `--config DIR` | muat `green-garden.map` dan `green-garden.properties` dari folder lain |
+| `--scores FILE` | lokasi file high score (bawaan `config/highscores.txt`) |
+| `--seed NUMBER` | mengulang urutan acak (drop, Draco, map acak) |
 
-**Status build Milestone 1.** Kompilasi pada snapshot `integration` yang
-ditinjau masih gagal di `Player.java`. Kelas utama `nangor.Main` juga belum
-tersedia. Target build dan run di atas memakai nama kelas utama yang direncanakan.
+## Panduan demo
+
+### Semua mode
+| Yang ditunjukkan | Cara |
+|---|---|
+| Terminal satu pemain | `make run`, lalu `1` |
+| Terminal co-op | `make run`, tekan `C`, lalu `1` |
+| GUI satu pemain | `make gui`, "Mulai Permainan", "Mulai permainan" |
+| GUI co-op | centang "Dua pemain (co-op)" sebelum mulai |
+| Pause, restart, menu | `P` saat bermain; di terminal lalu `P`, `R`, `M`, atau `Q`; di GUI pakai panel jeda |
+| Petunjuk dan input invalid | di menu terminal tekan `2`; tekan tombol sembarang seperti `x` |
+| Map tidak valid | `java -jar target/nangor-blast.jar --map config/green-garden.properties` (pesan galat, exit code 1) |
+| Log dan nama thread | `java -Dorg.slf4j.simpleLogger.defaultLogLevel=debug -jar target/nangor-blast.jar --gui` |
+
+### Semua bonus
+| Bonus | Cara menunjukkan |
+|---|---|
+| B01 GUI (MVC) | `make gui` |
+| B02 Bomb Kick | pasang bomb, menjauh satu tile, lalu bergerak ke arah bomb. Matikan lewat `K` (terminal) atau checkbox (GUI) |
+| B03 Map Maker | GUI, "Map Maker": pilih tile, klik arena, "Urungkan", "Validasi", "Simpan map", "Muat map", "Pakai map" |
+| B03 map acak | di Map Maker pilih kesulitan lalu "Map acak"; di terminal tekan `G` di menu; atau `--random sulit` |
+| B04 Co-op | dua pemain pada satu keyboard (GUI disarankan karena mendukung tombol ditahan bersamaan) |
+| B05 Design pattern | lihat tabel di bawah |
+| Kreativitas: perisai | `V`/`C` (terminal) atau `Shift`/`Ctrl` (GUI) |
+| Kreativitas: suara | aktif otomatis; `S` di menu terminal atau `M` di GUI |
+| Kreativitas: high score | mainkan sampai WIN atau LOSE; skor tampil di menu |
+| Kreativitas: web | `make web`, lalu `npx http-server web` dan buka alamat yang dicetak |
+
+## Kontrol
+| Aksi | Pemain 1 | Pemain 2 (co-op) |
+|---|---|---|
+| Gerak | WASD (di terminal saat sendirian juga panah) | panah |
+| Pasang bomb | Spasi / B | Enter |
+| Jenis bomb | 1, 2 atau E, 3 | J, K, L |
+| Detonasi remote | Q | / |
+| Perisai | V (terminal), Shift (GUI) | C (terminal), Ctrl (GUI) |
+| Jeda | P (GUI juga Escape) | |
+| Suara | S di menu terminal, M saat bermain di GUI | |
+
+Menu terminal: `1` mulai, `2` cara bermain, `3` keluar, `C` co-op, `K` Bomb Kick, `G` ganti map
+(asli, mudah, normal, sulit), `S` suara.
+
+## Gameplay singkat
+- Awal: 3 nyawa (maks 5), 1 bomb (maks 3), jangkauan 1 (maks 5). Setelah kena damage: respawn di tile kosong
+  terdekat dari titik awal dan kebal 1,5 detik.
+- Bomb: Normal (fuse 3 s), Pumped (4,5 s, jangkauan +2, damage boss 2, menghancurkan `R`), Remote (tanpa fuse,
+  perlu `r`). Ledakan 0,5 s ke empat arah, dengan chain reaction.
+- Block: `#` permanen, `D` rapuh (30% menjatuhkan power-up), `R` hanya hancur oleh Pumped.
+- Power-up: `+` kapasitas, `f` jangkauan, `s` kecepatan, `r` remote, `h` nyawa.
+- Enemy: patrol dan chase (deteksi jarak 3). Draco: 8 HP, fase 2 saat HP <= 4, serangan Fire Breath, Bite,
+  Swoop, Wing Gust; peringatan 1 s, cooldown 5 s, rentan 4 s setelah Fire Breath atau Swoop.
+- Skor: 100 per enemy, 500 Draco; saat WIN ditambah 100 per nyawa dan 10 per detik tersisa.
+- Legenda: `P` pemain (`p` saat kebal), `2` pemain kedua, `E` enemy, `B` Draco, `X` keluar, `o O @` bomb,
+  `*` ledakan, `!` peringatan, `^` serangan.
+
+## Bonus
+| Bonus | Isi |
+|---|---|
+| B01 GUI | intro, menu, HUD, sprite, partikel; `GameController` (controller), `GameWindow`/`SwingRenderer` (view), `GameEngine` (model) |
+| B02 Bomb Kick | bomb meluncur 100 ms per tile sampai terhalang block, bomb, enemy, atau pemain; fuse tetap |
+| B03 Map Maker | edit, urungkan (100 langkah), validasi, simpan/muat atomik, pakai, map acak 3 tingkat |
+| B04 Local Multiplayer | nyawa, kapasitas, power-up personal; skor dan timer bersama; LOSE bila keduanya habis nyawa |
+| B05 Design Pattern | lima pola: Strategy, Factory Method, Command, State, Observer; Memento sebagai tambahan |
+| Kreativitas | perisai (2 s, cooldown 12 s), map acak, efek suara sintesis tanpa berkas aset, lima skor terbaik, edisi browser |
+
+## Arsitektur paket
+
+    nangor
+    ├── Main                 membaca opsi dan merakit objek
+    ├── core                 GameEngine (fasad), GameState, GameCommand, GameSnapshot
+    │   ├── map              posisi, block, definisi dan validasi map, BFS
+    │   │   └── generator    map acak dan tingkat kesulitan
+    │   ├── entity           Entity, EntityStore<T>, Player
+    │   ├── bomb             Bomb dan turunannya, Explosion
+    │   ├── enemy            Enemy, strategi gerak, Draco dan tahapannya
+    │   ├── world            keadaan satu sesi
+    │   ├── rules            bomb, ledakan, damage, respawn, aksi pemain, menang/kalah
+    │   ├── event            EventBus<E>, GameEvent, EventLogger
+    │   └── score            perhitungan dan penyimpanan skor
+    ├── runtime              thread, antrean input, pemetaan tombol, high score, pilihan map
+    ├── terminal             JLine dan tampilan teks
+    ├── gui                  Swing, termasuk Map Maker
+    └── audio                efek suara (javax.sound)
+
+Arah ketergantungan: `terminal`, `gui`, `audio`, dan `runtime` memakai `core`; `core` tidak mengenal mereka.
+Class diagram: [doc/class-diagram.pdf](doc/class-diagram.pdf).
+
+## Proses paralel (F09.3)
+| Thread | Tugas |
+|---|---|
+| `input-reader` | membaca keyboard ke antrean (terminal) |
+| `player-action` (terminal) / EDT (GUI) | mengeksekusi perintah pemain |
+| `enemy-loop` | enemy dan Draco |
+| `bomb-map-loop` | waktu, fuse, ledakan, damage |
+| `renderer` (terminal) / EDT (GUI) | menggambar snapshot immutable |
+| `score-io` | menyimpan high score |
+| `audio` | memutar efek suara |
+
+State dilindungi satu `ReentrantLock` pada `GameEngine`, sehingga tidak ada urutan lock yang bisa deadlock.
+Pendengar event dipanggil saat lock dipegang; pekerjaan lambat dipindah ke `score-io` dan `audio`. Pause
+membekukan semua timer.
+
+## Konsep OOP
+| Konsep | Contoh |
+|---|---|
+| Inheritance | `Entity` > `Bomb` > `TimedBomb` > `NormalBomb`; `Entity` > `Enemy` > `Draco` |
+| Abstract class / interface | `Enemy`, `Bomb`, `MovementStrategy`, `BossContext`, `Renderer`, `AudioSink` |
+| Polymorphism | `Enemy.update/strike/vulnerable`, `Bomb.due`, `AttackPattern.area` |
+| Generics | `EntityStore<T extends Entity>`, `EventBus<E>`, `CommandQueue<T>` |
+| Exceptions | `MapValidationException`; kegagalan perangkat suara ditangani tanpa menghentikan game |
+| Collections | `EntityStore`, peta block dan power-up, antrean BFS dan chain reaction |
+| Concurrency | thread `LoopGroup`, `ReentrantLock`, `BlockingQueue`, snapshot immutable, `CopyOnWriteArrayList` |
+
+## Design pattern
+| Pola | Lokasi | Alasan |
+|---|---|---|
+| Strategy | `MovementStrategy`, `PatrolStrategy`, `ChaseStrategy` | perilaku gerak dapat diganti |
+| Factory Method | `BombType.create` | tiap jenis membuat subclass bomb sendiri |
+| Command | `GameCommand` | input terminal dan GUI memakai aksi yang sama |
+| State | `GameState`, `BossStage` | transisi menu dan fase boss diputuskan state-nya |
+| Observer | `EventBus`, `GameEvent` dengan `EventLogger`, `HighScoreRecorder`, `SoundPlayer` | aturan game tidak mengenal log, skor, atau suara |
+| Memento | `MapDraft.Memento` | urungkan pada Map Maker |
+
+## SOLID
+- SRP: tiap class di `rules` menangani satu aturan.
+- OCP: enemy atau pendengar event baru cukup menambah class.
+- LSP: semua bomb dipakai lewat kontrak `due(now)`; Remote selalu `false`.
+- ISP dan DIP: enemy hanya bergantung pada `EnemyContext` / `BossContext`; engine menerima `NanoClock`;
+  suara menulis ke `AudioSink`.
 
 ## Pembagian tugas
+Mengikuti pembagian pada README repo kelompok saat Milestone 1.
 
-| Anggota | Branch | Tanggung jawab |
-| --- | --- | --- |
-| Muhammad Rizqi Azhar | `feature/f00-f07-map` | Inisialisasi, konfigurasi, dan validasi map (F00, F07). |
-| Natasha Aurellia | `feature/f01-f09-core` | Player, input, command, dan transisi state permainan (F01, F09 Core). |
-| Banu Agil Triyanto | `feature/f02-f04-f06-combat` | Bom, ledakan, blok, dan power-up (F02, F03, F04, F06). |
-| Muhammad Rizqi Azhar | `feature/f05-enemies-draco` | Musuh biasa, strategi gerak, dan boss Draco (F05). |
-| Herlambang Setiaji Prabowo | `feature/f08-f09-ui` | Skor, HUD, tampilan terminal, integrasi, pengujian, dan dokumentasi (F08, F09 UI). |
+| Anggota | Fitur | Tanggung jawab |
+|---|---|---|
+| Muhammad Rizqi Azhar | F00, F05, F07 | inisialisasi, validasi map, enemy, Draco, Green Garden |
+| Natasha Aurellia | F01, F09 core | player, input, command, transisi state |
+| Banu Agil Triyanto | F02, F03, F04, F06 | bomb, ledakan, block, power-up |
+| Herlambang Setiaji Prabowo | F08, F09 UI | skor, HUD, tampilan, integrasi, pengujian, dokumentasi |
 
-Untuk Milestone 1, setiap anggota menyusun class diagram untuk bagian yang
-menjadi tanggung jawabnya. Diagram tiap bagian menjadi bahan untuk dokumen
-rancangan struktur objek kelompok.
-
-## Status fitur Milestone 1
-
+## Status fitur
 | Fitur | Status |
-| --- | --- |
-| F00 Inisialisasi | Kerangka model map sudah ada di branch Map. Loader, validasi, dan inisialisasi sesi masih dikerjakan. |
-| F01 Player | Kelas Player dan logika dasar sudah masuk `integration`. Kompilasi dan uji dalam game masih menyusul. |
-| F02 Bomb | Normal, Pumped, dan Remote Bomb serta aturan fuse sudah masuk `integration`. Pemasangan dan detonasi melalui engine masih menyusul. |
-| F03 Explosion | Area, durasi, dan perhitungan jangkauan ledakan sudah masuk `integration`. Damage dan rantai ledakan dalam engine masih perlu disambungkan dan diuji. |
-| F04 Block | Aturan blok yang dapat dihancurkan tiap jenis bom sudah masuk `integration`. Perubahan tile saat game berjalan masih perlu diuji. |
-| F05 Enemy dan Draco | Kerangka `Enemy` masih di feature branch. Perilaku musuh biasa dan Draco masih dikerjakan. |
-| F06 Power-Up | Jenis item dan peluang drop sudah masuk `integration`. Pengambilan dan penerapan efek masih perlu diintegrasikan dan diuji. |
-| F07 Map | Layout Green Garden sudah ada di branch Enemy. Pemuatan, validasi, dan pemakaian map di game masih dikerjakan. |
-| F08 Score | Implementasi sistem skor dijadwalkan untuk Milestone 2. |
-| F09 Game Flow | Command, state, dan pemetaan input sudah masuk `integration`. Implementasi HUD dan tampilan terminal dijadwalkan untuk Milestone 2. Game loop dan alur permainan lengkap masih perlu diintegrasikan. |
+|---|---|
+| F00 inisialisasi dan validasi, F07 map | berjalan |
+| F01 player | berjalan |
+| F02 bomb, F03 ledakan, F04 block, F06 power-up | berjalan |
+| F05 enemy dan Draco | berjalan |
+| F08 skor | berjalan |
+| F09 game flow | berjalan |
+| B01 sampai B05, kreativitas | diimplementasikan |
 
-## Struktur repo
+## Pengujian
+`make test`: aturan player dan bomb, Draco, validasi map, skor, alur game, bonus, thread paralel, terminal,
+GUI tanpa layar, suara dengan perangkat tiruan, map acak (200 seed per tingkat), dan satu campaign sampai
+menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
 
-- `src/` menyimpan source Java dan tes.
-- `config/` menyimpan data dan konfigurasi arena.
-- `doc/` menyimpan dokumentasi tugas besar.
+## CI dan web
+- `.github/workflows/ci.yml`: build dan tes pada setiap pull request dan push selain `main`.
+- `.github/workflows/pages.yml`: pada push ke `main`, build, tes, lalu publikasi `web/` ke GitHub Pages.
+  Aktifkan dulu Settings, Pages, Source: "GitHub Actions". Edisi web memuat CheerpJ dari CDN.
+
+## Interpretasi untuk hal yang tidak dirinci spesifikasi
+- Arena Draco pada map asli: kolom 8-13, baris 7-9 (hitungan dari 1). Draco mulai menyerang saat pemain
+  pertama masuk arena; tidak ada gerbang.
+- Pemain bergerak satu tile per 300 ms, enemy per 700 ms.
+- Wing Gust dapat dipilih dari posisi mana pun; serangan lain butuh pemain sejajar.
+- Bila waktu atau nyawa habis bersamaan dengan syarat menang, hasilnya LOSE.
+- Map buatan dan acak: enemy bergantian chase dan patrol, arena Draco radius dua tile.
+
+## Keterbatasan
+- Terminal dan suara baru diuji di macOS; Linux, WSL, dan Windows belum.
+- Edisi web belum diuji di browser pada versi ini.
+- Setelah keluar dari mode terminal, mode terminal kembali seperti semula, tetapi JLine tidak menulis ulang
+  kecepatan pty (`stty` dapat menampilkan 0 baud pada macOS).
+- Validasi map memeriksa keterjangkauan, bukan jaminan dapat dimenangkan dalam 300 detik.
+- Teks status panjang di footer GUI dapat terpotong.
+- Dua pemain pada satu keyboard dapat terkena ghosting.

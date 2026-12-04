@@ -1,7 +1,7 @@
 package nangor.runtime;
 
-import nangor.core.BombType;
-import nangor.core.Direction;
+import nangor.core.bomb.BombType;
+import nangor.core.map.Direction;
 import nangor.core.GameCommand;
 import nangor.core.GameState;
 
@@ -12,17 +12,17 @@ public final class KeyBindings {
     public static GameCommand decode(int key, GameState state, boolean cooperative) {
         if (state == GameState.PLAYING && cooperative) {
             int normalized = key >= UP && key <= LEFT ? key : Character.toLowerCase(key);
-            GameCommand command = switch (normalized) {
+            GameCommand.PlayerCommand command = switch (normalized) {
                 case UP -> new GameCommand.Move(Direction.UP);
                 case RIGHT -> new GameCommand.Move(Direction.RIGHT);
                 case DOWN -> new GameCommand.Move(Direction.DOWN);
                 case LEFT -> new GameCommand.Move(Direction.LEFT);
-                case '\r', '\n' -> GameCommand.Action.PLACE;
-                case '/' -> GameCommand.Action.DETONATE;
+                case '\r', '\n' -> GameCommand.BombAction.PLACE;
+                case '/' -> GameCommand.BombAction.DETONATE;
                 case 'j' -> new GameCommand.Select(BombType.NORMAL);
                 case 'k' -> new GameCommand.Select(BombType.PUMPED);
                 case 'l' -> new GameCommand.Select(BombType.REMOTE);
-                case 'c' -> GameCommand.Action.SHIELD;
+                case 'c' -> GameCommand.BombAction.SHIELD;
                 default -> null;
             };
             if (command != null) return new GameCommand.ForPlayer(1, command);
@@ -55,9 +55,9 @@ public final class KeyBindings {
             case '1' -> new GameCommand.Select(BombType.NORMAL);
             case '2', 'e' -> new GameCommand.Select(BombType.PUMPED);
             case '3' -> new GameCommand.Select(BombType.REMOTE);
-            case 'b', ' ' -> GameCommand.Action.PLACE;
-            case 'q' -> GameCommand.Action.DETONATE;
-            case 'v' -> GameCommand.Action.SHIELD;
+            case 'b', ' ' -> GameCommand.BombAction.PLACE;
+            case 'q' -> GameCommand.BombAction.DETONATE;
+            case 'v' -> GameCommand.BombAction.SHIELD;
             case 'p' -> GameCommand.Action.PAUSE;
             default -> GameCommand.Action.INVALID;
         };

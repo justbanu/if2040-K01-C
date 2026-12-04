@@ -1,68 +1,54 @@
 package nangor.core.map.generator;
 
-import nangor.core.Position;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Random;
+import nangor.core.GameCommand;
+import nangor.core.GameEngine;
+import nangor.core.GameState;
 import nangor.core.map.MapDefinition;
-import nangor.core.map.MapSerializer;
+import nangor.core.map.MapLoader;
+import nangor.core.map.Position;
+import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
-/**
- * Tes TODO 20-26 (RandomMapGenerator), tanpa JUnit. Jalankan dari ROOT repo:
- *   javac -d out $(find src -name '*.java')
- *   java -ea -cp out nangor.core.map.generator.RandomMapGeneratorTest
- */
-public class RandomMapGeneratorTest {
-
-    public static void main(String[] args) throws Exception {
-        RandomMapGenerator gen = new RandomMapGenerator();
-
-        // 1. Seed sama + difficulty sama = map sama persis (untuk Restart, F00.4).
-        for (Difficulty d : Difficulty.values()) {
-            List<String> a = MapSerializer.toLines(gen.generate(777L, d).map());
-            List<String> b = MapSerializer.toLines(gen.generate(777L, d).map());
-            assert a.equals(b) : "seed sama harus menghasilkan map sama (" + d + ")";
+class RandomMapGeneratorTest {
+    @Test
+    void sameSeedGivesSameMapAndDifferentSeedDoesNot() throws Exception {
+        for (Difficulty difficulty : Difficulty.values()) {
+            assertEquals(RandomMapGenerator.generate(77, difficulty).editableRows(),
+                    RandomMapGenerator.generate(77, difficulty).editableRows());
         }
-        System.out.println("OK seed sama -> map sama");
-
-        // 2. Banyak seed: semua harus valid dan memenuhi aturan generator.
-        int totalAttempts = 0;
-        int runs = 0;
-        for (Difficulty d : Difficulty.values()) {
-            for (long seed = 1; seed <= 200; seed++) {
-                GeneratedMap g = gen.generate(seed, d); // melempar exception kalau gagal 50x
-                checkRules(g.map(), d);
-                totalAttempts += g.attempts();
-                runs++;
-            }
-        }
-        System.out.printf("OK 600 map valid, rata-rata %.2f percobaan per map%n", totalAttempts / (double) runs);
-
-        // 3. Seed berbeda biasanya menghasilkan map berbeda.
-        assert !MapSerializer.toLines(gen.generate(1L, Difficulty.NORMAL).map())
-                .equals(MapSerializer.toLines(gen.generate(2L, Difficulty.NORMAL).map()));
-        System.out.println("OK seed beda -> map beda");
-
-        System.out.println("Semua tes RANDOM MAP GENERATOR lulus.");
+        assertNotEquals(RandomMapGenerator.generate(1, Difficulty.NORMAL).editableRows(),
+                RandomMapGenerator.generate(2, Difficulty.NORMAL).editableRows());
     }
 
-    private static void checkRules(MapDefinition map, Difficulty d) {
-        List<String> lines = MapSerializer.toLines(map);
-        String all = String.join("", lines);
-
-        assert map.getPlayerSpawn().equals(new Position(1, 1));
-        assert map.getEnemySpawns().size() == 5;
-        assert all.chars().filter(c -> c == 'D').count() >= 8 : "minimal 8 block D";
-
-        // Zona aman Player harus kosong.
-        assert lines.get(1).charAt(2) == '.' && lines.get(2).charAt(1) == '.' : "zona aman Player terisi";
-
-        // Enemy tidak menempel satu sama lain dan cukup jauh dari Player.
-        List<Position> enemies = map.getEnemySpawns();
-        for (int i = 0; i < enemies.size(); i++) {
-            assert enemies.get(i).manhattan(map.getPlayerSpawn()) >= d.minEnemyDistance() / 2;
-            for (int j = i + 1; j < enemies.size(); j++) {
-                assert enemies.get(i).manhattan(enemies.get(j)) > 1 : "enemy berdempetan";
+    @Test
+    void manySeedsProducePlayableMapsInBothModes() throws Exception {
+        for (Difficulty difficulty : Difficulty.values()) {
+            for (long seed = 0; seed < 200; seed++) {
+                MapDefinition map = RandomMapGenerator.generate(seed, difficulty);
+                assertEquals(5, map.enemies().size());
+                for (Position safe : new Position[] {new Position(3, 1), new Position(1, 2), new Position(1, 3)}) {
+                    assertEquals('.', map.rows().get(safe.y()).charAt(safe.x()), "zona aman seed " + seed);
+                }
+                assertTrue(map.enemies().stream()
+                        .allMatch(e -> e.spawn().distance(map.playerSpawn()) >= difficulty.minEnemyDistance));
+                // Round trip lewat format Map Maker.
+                assertEquals(map.editableRows(), MapLoader.custom(map.editableRows()).editableRows());
+                GameEngine engine = new GameEngine(map, new Random(seed), () -> 0);
+                engine.configure(true, true);
+                engine.accept(GameCommand.Action.START);
+                assertEquals(GameState.PLAYING, engine.state());
             }
         }
+    }
+
+    @Test
+    void difficultyNames() {
+        assertEquals(Difficulty.HARD, Difficulty.parse("SULIT"));
+        assertThrows(IllegalArgumentException.class, () -> Difficulty.parse("gila"));
     }
 }

@@ -9,12 +9,15 @@ import javax.swing.AbstractAction;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
-import nangor.core.BombType;
-import nangor.core.Direction;
+import nangor.audio.SoundPlayer;
+import nangor.core.bomb.BombType;
+import nangor.core.map.Direction;
 import nangor.core.GameCommand;
 import nangor.core.GameEngine;
 import nangor.core.GameState;
-import nangor.core.MapDefinition;
+import nangor.runtime.HighScoreRecorder;
+import nangor.runtime.LoopGroup;
+import nangor.core.map.MapDefinition;
 
 public final class GameController {
     private final GameWindow view;
@@ -27,14 +30,24 @@ public final class GameController {
     private final Set<Integer> held = new HashSet<>();
     private final Set<Integer> pressed = new HashSet<>();
     private final Timer timer;
+    private final HighScoreRecorder scores;
+    private final SoundPlayer sound;
+    private LoopGroup loops;
+    private java.util.List<Integer> displayedScores;
 
-    GameController(GameWindow view, MapDefinition map, long seed) {
-        this.view = view; this.original = map; this.map = map; this.seed = seed;
+    GameController(GameWindow view, MapDefinition map, long seed, HighScoreRecorder scores, SoundPlayer sound) {
+        this.sound = sound; this.scores = scores; this.view = view; this.original = map; this.map = map; this.seed = seed;
         timer = new Timer(20, event -> frame());
     }
 
     void startLoop() { timer.start(); }
-    void close() { timer.stop(); clearInput(); }
+    void close() { timer.stop(); clearInput(); stopSimulation(); scores.close(); sound.close(); }
+
+    java.util.List<Integer> highScores() { return scores.top(); }
+
+    private void stopSimulation() {
+        if (loops != null) { loops.close(); loops = null; }
+    }
 
     private void clearInput() { held.clear(); pressed.clear(); }
 
@@ -49,9 +62,13 @@ public final class GameController {
 
     void editMap() { view.editMap(map, this::selectMap); }
 
-    private void selectMap(MapDefinition selected) {
-        map = selected; view.setMapName("Map: kreasi pemain");
+    private void selectMap(MapDefinition selected) { useMap("kreasi pemain", selected); }
+
+    void useMap(String name, MapDefinition selected) {
+        map = selected; view.setMapName("Map: " + name);
     }
+
+    void toggleSound() { view.showSound(sound.toggle()); }
 
     void resetMap() { map = original; view.setMapName("Map: Green Garden asli"); }
 
@@ -66,13 +83,18 @@ public final class GameController {
     }
 
     void startGame() {
-        clearInput(); engine = new GameEngine(map, new Random(seed), System::nanoTime);
-        try {
-            engine.configure(view.cooperative(), view.bombKick()); engine.accept(GameCommand.Action.START);
-            view.showGame(engine.snapshot());
-        } catch (IllegalArgumentException e) {
-            engine = null; view.showError("Map tidak mendukung mode ini", e.getMessage());
+        clearInput(); stopSimulation();
+        engine = new GameEngine(map, new Random(seed), System::nanoTime);
+        engine.events().subscribe(scores);
+        engine.events().subscribe(sound);
+        engine.configure(view.cooperative(), view.bombKick()); engine.accept(GameCommand.Action.START);
+        if (engine.state() == GameState.MENU) {
+            String reason = engine.snapshot().message(); engine = null;
+            view.showError("Map tidak mendukung mode ini", reason);
+            return;
         }
+        loops = LoopGroup.simulation(engine);
+        view.showGame(engine.snapshot());
     }
 
     void backToMenu() {
@@ -81,6 +103,7 @@ public final class GameController {
             if (engine.state() == GameState.PLAYING) engine.accept(GameCommand.Action.PAUSE);
             engine.accept(GameCommand.Action.BACK);
         }
+        stopSimulation(); engine = null;
         view.showMenu();
     }
 
@@ -99,16 +122,22 @@ public final class GameController {
 
     void command(GameCommand command) {
         if (engine == null) return;
-        engine.pulse(); engine.accept(command);
+        engine.accept(command);
         if (engine.state() != GameState.PLAYING) held.clear();
         renderEngine();
     }
 
     void frame() {
+        view.showHighScores(scores.top());
         if (view.advanceAnimations(System.nanoTime())) return;
         if (engine == null || engine.state() == GameState.MENU) return;
-        if (engine.state() != GameState.PLAYING && engine == displayedEngine && engine.state() == displayedState) return;
-        engine.pulse();
+        if (loops != null && loops.failure().isPresent()) {
+            String reason = String.valueOf(loops.failure().get().getMessage());
+            backToMenu(); view.showError("Permainan berhenti karena galat", reason);
+            return;
+        }
+        if (engine.state() != GameState.PLAYING && engine == displayedEngine && engine.state() == displayedState
+                && scores.top().equals(displayedScores)) return;
         if (engine.state() == GameState.PLAYING) {
             moveHeld(0, new int[]{KeyEvent.VK_W, KeyEvent.VK_D, KeyEvent.VK_S, KeyEvent.VK_A});
             if (engine.cooperative()) moveHeld(1, new int[]{KeyEvent.VK_UP, KeyEvent.VK_RIGHT, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT});
@@ -117,7 +146,7 @@ public final class GameController {
     }
 
     private void renderEngine() {
-        view.render(engine.snapshot()); displayedEngine = engine; displayedState = engine.state();
+        displayedScores = scores.top(); view.render(engine.snapshot()); displayedEngine = engine; displayedState = engine.state();
     }
 
     private void moveHeld(int player, int[] keys) {
@@ -134,14 +163,17 @@ public final class GameController {
             bind(input, key, false, () -> { if (engine != null && engine.state() == GameState.PLAYING) held.add(key); });
             bind(input, key, true, () -> held.remove(key));
         }
+        bind(input, KeyEvent.VK_M, false, this::toggleSound);
         bind(input, KeyEvent.VK_P, false, () -> command(GameCommand.Action.PAUSE));
         bind(input, KeyEvent.VK_ESCAPE, false, () -> command(GameCommand.Action.PAUSE));
-        bindPlayer(input, KeyEvent.VK_SPACE, 0, GameCommand.Action.PLACE);
-        bindPlayer(input, KeyEvent.VK_Q, 0, GameCommand.Action.DETONATE);
-        bindPlayer(input, KeyEvent.VK_SHIFT, 0, GameCommand.Action.SHIELD);
-        bindPlayer(input, KeyEvent.VK_ENTER, 1, GameCommand.Action.PLACE);
-        bindPlayer(input, KeyEvent.VK_SLASH, 1, GameCommand.Action.DETONATE);
-        bindPlayer(input, KeyEvent.VK_CONTROL, 1, GameCommand.Action.SHIELD);
+        bindPlayer(input, KeyEvent.VK_SPACE, 0, GameCommand.BombAction.PLACE);
+        bindPlayer(input, KeyEvent.VK_Q, 0, GameCommand.BombAction.DETONATE);
+        bindPlayer(input, KeyEvent.VK_SHIFT, 0, GameCommand.BombAction.SHIELD);
+        bindPlayer(input, KeyEvent.VK_ENTER, 1, GameCommand.BombAction.PLACE);
+        bindPlayer(input, KeyEvent.VK_SLASH, 1, GameCommand.BombAction.DETONATE);
+        bindPlayer(input, KeyEvent.VK_CONTROL, 1, GameCommand.BombAction.SHIELD);
+        bindPlayer(input, KeyEvent.VK_B, 0, GameCommand.BombAction.PLACE);
+        bindPlayer(input, KeyEvent.VK_E, 0, new GameCommand.Select(BombType.PUMPED));
         int[] p1 = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3}, p2 = {KeyEvent.VK_J, KeyEvent.VK_K, KeyEvent.VK_L};
         for (int i = 0; i < BombType.values().length; i++) {
             bindPlayer(input, p1[i], 0, new GameCommand.Select(BombType.values()[i]));
@@ -149,7 +181,7 @@ public final class GameController {
         }
     }
 
-    private void bindPlayer(JPanel input, int key, int player, GameCommand command) {
+    private void bindPlayer(JPanel input, int key, int player, GameCommand.PlayerCommand command) {
         bind(input, key, false, () -> {
             if (engine != null && engine.state() == GameState.PLAYING) command(new GameCommand.ForPlayer(player, command));
         });

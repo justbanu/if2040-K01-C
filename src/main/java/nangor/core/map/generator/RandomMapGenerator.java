@@ -1,228 +1,138 @@
 package nangor.core.map.generator;
 
-import nangor.core.Direction;
-import nangor.core.Position;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import nangor.core.map.Direction;
 import nangor.core.map.MapDefinition;
 import nangor.core.map.MapLoader;
 import nangor.core.map.MapValidationException;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Queue;
-import java.util.Random;
+import nangor.core.map.Position;
 
 /**
- * Pembuat map random (bonus kreativitas). Prinsip: BANGUN grid karakter -> ubah jadi baris teks ->
- * MapLoader.fromLines (yang sudah memvalidasi) -> kalau gagal, coba lagi dengan angka acak berikutnya.
- * Jadi validitas dijamin oleh MapValidator yang sama dengan map biasa.
- *
- * Seed: `new Random(seed)` -> seed yang sama + Difficulty yang sama = map yang sama.
- *
- * Susunan map (0-based, x = kolom, y = baris), seperti Bomberman klasik:
- *   - tepi = '#'
- *   - "pilar" '#' di setiap tile dengan x genap dan y genap (kecuali tepi) -> membuat lorong teratur
- *   - Player spawn di (1,1) dan 2 tile di dekatnya dikosongkan (zona aman)
- *   - Exit & Boss di sisi seberang, area boss dikosongkan dari block
- *   - 5 Enemy di tile lantai yang jauh dari Player
- *   - sisa lantai diisi block D (dan sebagian R) sesuai Difficulty
+ * Membangun grid acak bergaya Bomberman, lalu memvalidasinya dengan {@link MapLoader#custom} yang sama
+ * dengan Map Maker. Percobaan yang tidak valid diulang. Seed dan kesulitan yang sama menghasilkan map
+ * yang sama.
  */
-public class RandomMapGenerator {
-
-    public static final int MAX_ATTEMPTS = 50;
-    private static final int ENEMY_COUNT = 5;
+public final class RandomMapGenerator {
+    private static final int MAX_ATTEMPTS = 50;
+    private static final int ENEMIES = 5;
     private static final int MIN_DESTRUCTIBLE = 8;
-
+    private static final int MIN_REINFORCED = 1;
     private static final int W = MapDefinition.WIDTH;
     private static final int H = MapDefinition.HEIGHT;
 
-    // Posisi tetap (tidak acak), jadi cukup dihitung sekali.
-    private static final Position PLAYER = new Position(1, 1);              // pojok kiri atas
-    private static final Position EXIT = new Position(W - 2, 1);            // pojok kanan atas
-    private static final Position BOSS = notOnPillar(new Position(W - 4, H - 3)); // kanan bawah
+    private static final Position PLAYER = new Position(1, 1);
+    private static final Position REMOTE = new Position(2, 1);
+    private static final Position EXIT = new Position(W - 2, 1);
+    private static final Position BOSS = new Position(W - 4, H - 3);
 
-    /** Seed acak berdasarkan waktu. */
-    public GeneratedMap generate(Difficulty difficulty) throws MapGenerationException {
-        return generate(System.nanoTime(), difficulty);
-    }
+    private RandomMapGenerator() { }
 
-    /**
-     * Bangun map acak sampai lolos validasi, paling banyak MAX_ATTEMPTS kali.
-     * Percobaan ke-n selalu memakai seed + n, jadi seed yang sama selalu menghasilkan map yang sama.
-     */
-    public GeneratedMap generate(long seed, Difficulty difficulty) throws MapGenerationException {
-        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-            Random random = new Random(seed + attempt);
-            char[][] grid = buildGrid(random, difficulty);
+    public static MapDefinition generate(long seed, Difficulty difficulty) throws MapValidationException {
+        MapValidationException last = null;
+        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+            Random random = new Random(seed * 31 + attempt);
             try {
-                MapDefinition map = MapLoader.fromLines(toLines(grid));
-                return new GeneratedMap(map, seed, difficulty, attempt);
+                return MapLoader.custom(rows(random, difficulty));
             } catch (MapValidationException e) {
-                // Map ini tidak valid (mis. enemy kurang dari 5) -> coba lagi, jangan crash.
+                last = e;
             }
         }
-        throw new MapGenerationException("Gagal membuat map valid setelah " + MAX_ATTEMPTS + " percobaan");
+        throw new MapValidationException("Gagal membuat map acak yang valid", last);
     }
 
-    /** Susun grid lengkap. Urutan penting: block ditebar SEBELUM enemy supaya enemy hanya di lantai. */
-    private char[][] buildGrid(Random random, Difficulty difficulty) {
-        char[][] g = new char[H][W];
-        fillFrameAndPillars(g);
-        placePlayerExitBoss(g);
-        scatterBlocks(g, random, difficulty);
-        placeEnemies(g, random, difficulty);
-        return g;
-    }
-
-    /** Isi lantai, lalu tembok di tepi dan pilar di tiap (x genap, y genap). */
-    private void fillFrameAndPillars(char[][] g) {
+    private static List<String> rows(Random random, Difficulty difficulty) {
+        char[][] grid = new char[H][W];
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
                 boolean border = x == 0 || y == 0 || x == W - 1 || y == H - 1;
-                if (border || isPillar(x, y)) {
-                    g[y][x] = '#';
-                } else {
-                    g[y][x] = '.';
-                }
+                grid[y][x] = border || x % 2 == 0 && y % 2 == 0 ? '#' : '.';
             }
         }
+        set(grid, PLAYER, 'P');
+        set(grid, REMOTE, 'r');
+        set(grid, EXIT, 'X');
+        set(grid, BOSS, 'B');
+        scatterBlocks(grid, random, difficulty);
+        placeEnemies(grid, random, difficulty);
+        List<String> rows = new ArrayList<>();
+        for (char[] row : grid) {
+            rows.add(new String(row));
+        }
+        return rows;
     }
 
-    /** Taruh P, X, B di posisi tetapnya. Zona di sekitarnya dijaga oleh isReserved(). */
-    private void placePlayerExitBoss(char[][] g) {
-        set(g, PLAYER, 'P');
-        set(g, EXIT, 'X');
-        set(g, BOSS, 'B');
-    }
-
-    /** Tebar block D/R di lantai yang tidak dicadangkan, lalu pastikan ada minimal 8 'D'. */
-    private void scatterBlocks(char[][] g, Random random, Difficulty difficulty) {
-        List<Position> emptyFloor = new ArrayList<>(); // lantai yang tetap kosong, cadangan untuk 'D' tambahan
+    private static void scatterBlocks(char[][] grid, Random random, Difficulty difficulty) {
+        List<Position> open = new ArrayList<>();
         int destructible = 0;
-
-        for (int y = 0; y < H; y++) {
-            for (int x = 0; x < W; x++) {
+        int reinforced = 0;
+        for (int y = 1; y < H - 1; y++) {
+            for (int x = 1; x < W - 1; x++) {
                 Position p = new Position(x, y);
-                if (g[y][x] != '.' || isReserved(p)) {
+                if (grid[y][x] != '.' || reserved(p)) {
                     continue;
                 }
-                if (random.nextDouble() < difficulty.blockDensity()) {
-                    if (random.nextDouble() < difficulty.reinforcedRatio()) {
-                        g[y][x] = 'R';
-                    } else {
-                        g[y][x] = 'D';
-                        destructible++;
-                    }
+                if (random.nextDouble() >= difficulty.blockDensity) {
+                    open.add(p);
+                } else if (random.nextDouble() < difficulty.reinforcedRatio) {
+                    set(grid, p, 'R');
+                    reinforced++;
                 } else {
-                    emptyFloor.add(p);
+                    set(grid, p, 'D');
+                    destructible++;
                 }
             }
         }
-
-        // Block D dibutuhkan untuk Power-Up, jadi jangan sampai terlalu sedikit.
-        Collections.shuffle(emptyFloor, random);
-        for (int i = 0; destructible < MIN_DESTRUCTIBLE && i < emptyFloor.size(); i++) {
-            set(g, emptyFloor.get(i), 'D');
-            destructible++;
+        Collections.shuffle(open, random);
+        int next = 0;
+        for (; reinforced < MIN_REINFORCED && next < open.size(); next++, reinforced++) {
+            set(grid, open.get(next), 'R');
+        }
+        for (; destructible < MIN_DESTRUCTIBLE && next < open.size(); next++, destructible++) {
+            set(grid, open.get(next), 'D');
         }
     }
 
-    /**
-     * Taruh tepat 5 'E' di lantai yang cukup jauh (jarak jalur) dari Player dan tidak saling menempel.
-     * Kalau kandidat habis sebelum 5, map ini akan ditolak validator dan generate() mencoba lagi.
-     */
-    private void placeEnemies(char[][] g, Random random, Difficulty difficulty) {
-        int[][] dist = distancesFrom(g, PLAYER);
-
+    /** Enemy diletakkan jauh dari player, tidak berdempetan, dan punya tetangga kosong untuk patrol. */
+    private static void placeEnemies(char[][] grid, Random random, Difficulty difficulty) {
         List<Position> candidates = new ArrayList<>();
-        for (int y = 0; y < H; y++) {
-            for (int x = 0; x < W; x++) {
-                if (g[y][x] == '.' && dist[y][x] >= difficulty.minEnemyDistance()) {
-                    candidates.add(new Position(x, y));
+        for (int y = 1; y < H - 1; y++) {
+            for (int x = 1; x < W - 1; x++) {
+                Position p = new Position(x, y);
+                if (grid[y][x] == '.' && p.distance(PLAYER) >= difficulty.minEnemyDistance) {
+                    candidates.add(p);
                 }
             }
         }
         Collections.shuffle(candidates, random);
-
         List<Position> placed = new ArrayList<>();
-        for (Position c : candidates) {
-            if (placed.size() == ENEMY_COUNT) {
-                break;
-            }
-            if (touchesAny(c, placed)) {
-                continue; // dua enemy berdempetan terlalu sulit di awal permainan
-            }
-            set(g, c, 'E');
-            placed.add(c);
-        }
-    }
-
-    /**
-     * BFS: jumlah langkah dari start ke setiap sel. Block D/R dianggap bisa dilewati
-     * (bisa dibom), sama seperti MapValidator.canReach. -1 = tidak terjangkau.
-     */
-    private int[][] distancesFrom(char[][] g, Position start) {
-        int[][] dist = new int[H][W];
-        for (int[] row : dist) {
-            Arrays.fill(row, -1);
-        }
-
-        Queue<Position> queue = new ArrayDeque<>();
-        dist[start.y()][start.x()] = 0;
-        queue.add(start);
-
-        while (!queue.isEmpty()) {
-            Position current = queue.poll();
-            for (Direction d : Direction.values()) {
-                Position next = current.translate(d);
-                boolean inside = next.x() >= 0 && next.x() < W && next.y() >= 0 && next.y() < H;
-                if (inside && dist[next.y()][next.x()] == -1 && g[next.y()][next.x()] != '#') {
-                    dist[next.y()][next.x()] = dist[current.y()][current.x()] + 1;
-                    queue.add(next);
-                }
+        for (Position candidate : candidates) {
+            if (placed.size() < ENEMIES && hasOpenNeighbor(grid, candidate)
+                    && placed.stream().allMatch(other -> other.distance(candidate) > 1)) {
+                set(grid, candidate, 'E');
+                placed.add(candidate);
             }
         }
-        return dist;
     }
 
-    // --- Method bantu ---
-
-    private static boolean isPillar(int x, int y) {
-        return x % 2 == 0 && y % 2 == 0;
-    }
-
-    /** Kalau p jatuh di pilar, geser 1 ke kiri (x ganjil pasti bukan pilar). */
-    private static Position notOnPillar(Position p) {
-        if (isPillar(p.x(), p.y())) {
-            return new Position(p.x() - 1, p.y());
-        }
-        return p;
-    }
-
-    /** Tile yang tidak boleh diisi block: zona aman Player, dan sekitar Exit/Boss (jarak <= 1). */
-    private boolean isReserved(Position p) {
-        return p.manhattan(PLAYER) <= 1 || p.manhattan(EXIT) <= 1 || p.manhattan(BOSS) <= 1;
-    }
-
-    private boolean touchesAny(Position p, List<Position> others) {
-        for (Position o : others) {
-            if (p.manhattan(o) <= 1) {
+    private static boolean hasOpenNeighbor(char[][] grid, Position p) {
+        for (Direction direction : Direction.values()) {
+            Position next = p.step(direction);
+            if (grid[next.y()][next.x()] == '.') {
                 return true;
             }
         }
         return false;
     }
 
-    private void set(char[][] g, Position p, char symbol) {
-        g[p.y()][p.x()] = symbol;
+    /** Zona aman player (cukup untuk menghindari bomb pertama) serta sekitar exit dan boss. */
+    private static boolean reserved(Position p) {
+        return p.distance(PLAYER) <= 2 || p.distance(EXIT) <= 1 || p.distance(BOSS) <= 1;
     }
 
-    /** Grid -> baris teks. */
-    private List<String> toLines(char[][] g) {
-        List<String> lines = new ArrayList<>();
-        for (char[] row : g) lines.add(new String(row));
-        return lines;
+    private static void set(char[][] grid, Position p, char symbol) {
+        grid[p.y()][p.x()] = symbol;
     }
 }

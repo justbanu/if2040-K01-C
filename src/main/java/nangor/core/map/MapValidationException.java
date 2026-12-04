@@ -1,11 +1,13 @@
 package nangor.core.map;
 
-/**
- * Dilempar kalau file map salah (ukuran, simbol, jumlah spawn, tidak ada jalur).
- * Kalau ini terjadi, permainan TIDAK dimulai dan pesannya ditampilkan ke pemain.
- */
-public class MapValidationException extends Exception {
+public final class MapValidationException extends Exception {
+    private static final long serialVersionUID = 1L;
+
     public MapValidationException(String message) {
         super(message);
+    }
+
+    public MapValidationException(String message, Throwable cause) {
+        super(message, cause);
     }
 }
