@@ -69,7 +69,7 @@ final class SnapshotFactory {
         List<GameSnapshot.PlayerView> views = players.stream().map(p -> view(world, p)).toList();
         return new GameSnapshot(state, rows(grid), views.get(0), enemies, bombs, flames,
                 warning, attack, world.score(), world.now(), world.secondsLeft(), message,
-                boss == null ? "PVP" : boss.stageName(), boss == null ? null : boss.lastPattern(),
+                boss == null ? GameSnapshot.PVP_STAGE : boss.stageName(), boss == null ? null : boss.lastPattern(),
                 boss == null ? 1 : boss.phase(), boss != null && boss.vulnerable(world.now()), views, terrain);
     }
 

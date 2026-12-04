@@ -42,6 +42,8 @@ public final class GameWindow extends JFrame {
     private final JLabel pauseTitle = new JLabel("Permainan dijeda", JLabel.CENTER);
     private final JButton resume;
     private final JButton restart;
+    /** Legenda tile kampanye (block, enemy, Draco, exit); disembunyikan di PvP. */
+    private final JPanel legend = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
     private final JLabel player2Hint = new JLabel("P2: Panah / Enter bomb / J,K,L jenis / / remote / Ctrl perisai");
 
     private final JLabel bestLabel = new JLabel("Skor terbaik: -");
@@ -192,7 +194,7 @@ public final class GameWindow extends JFrame {
             label.setFont(GameAssets.font(17f)); label.setForeground(Theme.TEXT);
             label.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT); info.add(label);
         }
-        JPanel legend = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); legend.setOpaque(false);
+        legend.setOpaque(false);
         char[] art = {'#', 'D', 'R', 'E', 'B', 'X', '!'};
         String[] names = {"Batu", "Peti", "Reinforced", "Enemy", "Draco", "Exit", "Bahaya"};
         for (int i = 0; i < art.length; i++) {
@@ -233,15 +235,17 @@ public final class GameWindow extends JFrame {
         hud.render(snapshot);
         boolean coOp = snapshot.players().size() > 1;
         if (player2Hint.isVisible() != coOp) { player2Hint.setVisible(coOp); game.revalidate(); }
+        if (legend.isVisible() == snapshot.pvp()) { legend.setVisible(!snapshot.pvp()); game.revalidate(); }
         boolean show = snapshot.state() == GameState.PAUSED || snapshot.state() == GameState.WIN || snapshot.state() == GameState.LOSE;
         boolean changed = pauseOverlay.isVisible() != show;
         pauseOverlay.setVisible(show);
-        boolean versus = "PVP".equals(snapshot.bossStage());
+        boolean versus = snapshot.pvp();
         pauseTitle.setText(versus && snapshot.state() != GameState.PAUSED ? snapshot.message()
                 : snapshot.state() == GameState.WIN ? "Kebun terselamatkan!"
                 : snapshot.state() == GameState.LOSE ? "Permainan berakhir" : "Permainan dijeda");
         boolean ended = snapshot.state() == GameState.WIN || snapshot.state() == GameState.LOSE;
-        endScores.setText((ended ? "Skor akhir " : "Skor ") + snapshot.score() + " / Terbaik " + best(controller.highScores(), 1));
+        endScores.setText(versus ? pvpLives(snapshot)
+                : (ended ? "Skor akhir " : "Skor ") + snapshot.score() + " / Terbaik " + best(controller.highScores(), 1));
         resume.setEnabled(snapshot.state() == GameState.PAUSED);
         restart.setEnabled(snapshot.state() == GameState.PAUSED || snapshot.state() == GameState.WIN || snapshot.state() == GameState.LOSE);
         if (changed) {
@@ -252,6 +256,12 @@ public final class GameWindow extends JFrame {
     void showHighScores(java.util.List<Integer> top) {
         String text = "Skor terbaik: " + best(top, 3);
         if (!text.equals(bestLabel.getText())) bestLabel.setText(text);
+    }
+
+    /** PvP tidak memakai skor; layar jeda/akhir menampilkan sisa nyawa kedua pemain. */
+    private static String pvpLives(GameSnapshot snapshot) {
+        var players = snapshot.players();
+        return "Nyawa P1 " + players.get(0).lives() + " / P2 " + players.get(1).lives();
     }
 
     private static String best(java.util.List<Integer> top, int count) {

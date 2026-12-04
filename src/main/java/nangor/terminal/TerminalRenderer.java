@@ -57,11 +57,11 @@ public final class TerminalRenderer implements Renderer {
              .append("Tekan tombol apa pun untuk kembali ke menu.\n");
         } else if (s.player() != null) {
             var p = s.player();
-            if ("PVP".equals(s.bossStage())) {
+            if (s.pvp()) {
                 b.append(String.format("%-9s PVP ARENA%n", s.state()));
             }
             int hp = s.enemies().stream().filter(e -> e.kind().equals("DRACO")).mapToInt(GameSnapshot.EnemyView::health).sum();
-            if (!"PVP".equals(s.bossStage())) b.append(String.format("%-9s Draco %d/8 | Fase %d | %s%s%n", s.state(), hp,
+            if (!s.pvp()) b.append(String.format("%-9s Draco %d/8 | Fase %d | %s%s%n", s.state(), hp,
                     s.bossPhase(), s.bossStage(), s.vulnerable() ? " | RENTAN" : ""));
             b.append(String.format("Nyawa %d/5  |  %s %d  |  Waktu %03ds%n", p.lives(),
                     s.state() == GameState.WIN || s.state() == GameState.LOSE ? "SKOR AKHIR" : "Skor",

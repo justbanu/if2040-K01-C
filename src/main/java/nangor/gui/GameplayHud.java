@@ -24,7 +24,10 @@ import nangor.core.GameSnapshot;
 import nangor.core.GameState;
 import nangor.core.map.PowerUpType;
 
-/** Satu papan HUD: kartu pemain dengan ikon di kiri/kanan, waktu + skor + Draco di tengah, Menu di ujung. */
+/**
+ * Satu papan HUD: kartu pemain dengan ikon di kiri/kanan, waktu + skor + Draco di tengah, Menu di ujung.
+ * Pada PvP bagian tengah menampilkan waktu dan mode saja, karena tidak ada skor maupun Draco.
+ */
 @SuppressWarnings("serial")
 final class GameplayHud extends JPanel {
     private static final int CARD_W = 292, CARD_H = 112, CENTER_W = 264, CENTER_MIN = 210;
@@ -114,9 +117,11 @@ final class GameplayHud extends JPanel {
         if (previous == null || !next.message().equals(previous.message())) {
             status.setText(next.message()); changed = true;
         }
-        status.setToolTipText("Skor " + next.score() + " / Draco " + dracoHp(next) + "/8 / Fase " + next.bossPhase());
+        status.setToolTipText(next.pvp() ? "Mode PvP: pemain terakhir yang hidup menang"
+                : "Skor " + next.score() + " / Draco " + dracoHp(next) + "/8 / Fase " + next.bossPhase());
         if (changed || layoutChanged) {
-            StringBuilder description = new StringBuilder(next.state() + ", skor " + next.score() + ", waktu " + next.secondsLeft());
+            StringBuilder description = new StringBuilder(next.state() + (next.pvp() ? ", PvP" : ", skor " + next.score())
+                    + ", waktu " + next.secondsLeft());
             for (int i = 0; i < next.players().size(); i++) {
                 var p = next.players().get(i);
                 description.append("; P").append(i + 1).append(": nyawa ").append(p.lives()).append(", bomb ")
@@ -162,6 +167,13 @@ final class GameplayHud extends JPanel {
             g.setColor(Theme.alpha(Theme.GOLD_DARK, 160)); g.drawLine(half, 10, half, 56);
             String time = String.format(Locale.ROOT, "%02d:%02d", snapshot.secondsLeft() / 60, snapshot.secondsLeft() % 60);
             readout(g, "WAKTU", time, snapshot.secondsLeft() <= 30 ? Theme.RED : Theme.TEXT, 0, half);
+            if (snapshot.pvp()) {
+                readout(g, "MODE", "PvP", Theme.GOLD, half, w - half);
+                g.setFont(GameAssets.font(15f)); g.setColor(Theme.TEXT);
+                String goal = "Terakhir hidup menang";
+                g.drawString(goal, (w - g.getFontMetrics().stringWidth(goal)) / 2, 86);
+                return;
+            }
             readout(g, "SKOR", Integer.toString(snapshot.score()), Theme.GOLD, half, w - half);
 
             int hp = dracoHp(snapshot), segments = 8, gap = 3, y = 74;

@@ -13,6 +13,9 @@ public record GameSnapshot(GameState state, List<String> board, PlayerView playe
                            int score, long elapsedMillis, int secondsLeft, String message,
                            String bossStage, AttackPattern bossAttack, int bossPhase, boolean vulnerable,
                            List<PlayerView> players, List<String> terrain) {
+    /** Penanda tahap boss pada arena PvP (tidak ada Draco). */
+    public static final String PVP_STAGE = "PVP";
+
     public GameSnapshot {
         board = List.copyOf(board);
         enemies = List.copyOf(enemies);
@@ -23,6 +26,9 @@ public record GameSnapshot(GameState state, List<String> board, PlayerView playe
         players = List.copyOf(players);
         terrain = List.copyOf(terrain);
     }
+
+    /** Snapshot dari mode PvP: renderer menyembunyikan Draco dan skor. */
+    public boolean pvp() { return PVP_STAGE.equals(bossStage); }
 
     public record PlayerView(Position position, int lives, int capacity, int occupiedSlots,
                              int range, double speed, BombType selected, boolean remote, boolean invulnerable,
