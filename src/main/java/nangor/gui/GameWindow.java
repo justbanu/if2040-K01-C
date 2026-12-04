@@ -142,7 +142,9 @@ public final class GameWindow extends JFrame {
     private JPanel game() {
         game.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
         game.setBackground(Theme.BG);
-        game.add(hud, BorderLayout.NORTH);
+        JPanel hudSlot = new JPanel(new BorderLayout()); hudSlot.setOpaque(false);
+        hudSlot.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0)); hudSlot.add(hud, BorderLayout.CENTER);
+        game.add(hudSlot, BorderLayout.NORTH);
         JPanel stack = new JPanel() {
             // Arena repaints must include the overlapping pause panel.
             @Override public boolean isOptimizedDrawingEnabled() { return false; }
@@ -179,9 +181,11 @@ public final class GameWindow extends JFrame {
         stack.add(pauseOverlay); stack.add(arena); game.add(stack, BorderLayout.CENTER);
         JPanel info = new JPanel(); info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setBackground(Theme.PANEL); info.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-        JLabel objective = new JLabel("Kalahkan 5 enemy dan Draco, lalu masuk Exit (X).");
+        JPanel statusRow = new JPanel(new BorderLayout()); statusRow.setOpaque(false);
+        statusRow.add(hud.statusLabel(), BorderLayout.CENTER);
+        statusRow.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT); info.add(statusRow);
         JLabel player1Hint = new JLabel("P1: WASD / Spasi bomb / 1,2,3 jenis / Q remote / Shift perisai");
-        for (JLabel label : new JLabel[]{objective, player1Hint, player2Hint, soundLabel}) {
+        for (JLabel label : new JLabel[]{player1Hint, player2Hint, soundLabel}) {
             label.setFont(GameAssets.font(17f)); label.setForeground(Theme.TEXT);
             label.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT); info.add(label);
         }
@@ -193,9 +197,6 @@ public final class GameWindow extends JFrame {
             label.setFont(GameAssets.font(17f)); label.setForeground(Theme.TEXT); legend.add(label);
         }
         legend.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT); info.add(legend);
-        JPanel statusRow = new JPanel(new BorderLayout()); statusRow.setOpaque(false);
-        statusRow.add(hud.statusLabel(), BorderLayout.CENTER);
-        statusRow.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT); info.add(statusRow);
         game.add(info, BorderLayout.SOUTH); return game;
     }
 
