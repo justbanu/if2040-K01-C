@@ -57,6 +57,8 @@ try:
     expect("Start Game")
     raw = termios.tcgetattr(terminal)
     assert not raw[3] & termios.ICANON and not raw[3] & termios.ECHO, "Terminal is not raw"
+    key("s", 2.0); expect("Suara          : ON")
+    key("s"); assert text().rfind("Suara          : OFF") > text().rfind("Suara          : ON")
     key("x"); expect("Input tidak valid")
     key("2"); expect("Draco rentan")
     key("m"); key("g"); expect("acak mudah"); key("g"); key("g"); key("g")

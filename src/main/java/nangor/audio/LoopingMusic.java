@@ -19,48 +19,51 @@ final class LoopingMusic implements AutoCloseable {
     private Clip clip;
 
     LoopingMusic(boolean enabled) {
-        Clip candidate = null;
+        setEnabled(enabled);
+    }
+
+    private void open() throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         try (InputStream resource = LoopingMusic.class.getResourceAsStream(RESOURCE)) {
             if (resource == null) {
                 LOG.warn("Musik latar tidak ditemukan: {}", RESOURCE);
                 return;
             }
             try (AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(resource))) {
-                candidate = AudioSystem.getClip();
-                candidate.open(audio);
-                clip = candidate;
-                if (enabled) {
-                    clip.loop(Clip.LOOP_CONTINUOUSLY);
-                }
+                clip = AudioSystem.getClip();
+                clip.open(audio);
             }
-        } catch (IOException | UnsupportedAudioFileException | LineUnavailableException e) {
-            if (candidate != null) {
-                candidate.close();
-            }
-            LOG.warn("Musik latar tidak dapat diputar ({})", e.toString());
         }
     }
 
     synchronized void setEnabled(boolean enabled) {
-        if (clip == null) {
-            return;
-        }
-        if (enabled) {
-            if (!clip.isRunning()) {
-                clip.setFramePosition(0);
-                clip.loop(Clip.LOOP_CONTINUOUSLY);
+        try {
+            if (enabled) {
+                if (clip == null) {
+                    open();
+                }
+                if (clip != null && !clip.isRunning()) {
+                    clip.setFramePosition(0);
+                    clip.loop(Clip.LOOP_CONTINUOUSLY);
+                }
+            } else if (clip != null) {
+                clip.stop();
             }
-        } else {
-            clip.stop();
+        } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | RuntimeException | LinkageError e) {
+            LOG.warn("Musik latar tidak dapat diputar ({})", e.getMessage());
+            close();
         }
     }
 
     @Override
     public synchronized void close() {
         if (clip != null) {
-            clip.stop();
-            clip.close();
-            clip = null;
+            try {
+                clip.close();
+            } catch (RuntimeException | LinkageError e) {
+                LOG.warn("Pemutar musik latar tidak dapat ditutup ({})", e.getMessage());
+            } finally {
+                clip = null;
+            }
         }
     }
 }
