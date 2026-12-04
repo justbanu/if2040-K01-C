@@ -1,7 +1,10 @@
 target/
 web/nangor-blast.jar
 .venv/
+__pycache__/
 *.log
 *.tmp
 .DS_Store
+__MACOSX/
+._*
 config/highscores.txt
