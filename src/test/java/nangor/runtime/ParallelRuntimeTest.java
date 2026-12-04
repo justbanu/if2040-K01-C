@@ -48,7 +48,7 @@ class ParallelRuntimeTest {
     @Test
     void commandsAreSafeWhileLoopsRun() throws Exception {
         GameEngine engine = engine();
-        engine.configure(true, true);
+        engine.configure(true);
         engine.accept(GameCommand.Action.START);
         try (LoopGroup loops = LoopGroup.simulation(engine)) {
             for (int i = 0; i < 2000; i++) {

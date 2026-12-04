@@ -55,7 +55,7 @@ public final class KeyBindings {
             case '1' -> new GameCommand.Select(BombType.NORMAL);
             case '2', 'e' -> new GameCommand.Select(BombType.PUMPED);
             case '3' -> new GameCommand.Select(BombType.REMOTE);
-            case 'b', ' ' -> GameCommand.BombAction.PLACE;
+            case ' ' -> GameCommand.BombAction.PLACE;
             case 'q' -> GameCommand.BombAction.DETONATE;
             case 'v' -> GameCommand.BombAction.SHIELD;
             case 'p' -> GameCommand.Action.PAUSE;

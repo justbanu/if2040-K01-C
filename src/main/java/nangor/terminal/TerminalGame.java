@@ -59,15 +59,15 @@ public final class TerminalGame {
     void handle(int key) {
         GameState before = engine.state();
         if (before == GameState.MENU && (key == 'c' || key == 'C')) {
-            engine.configure(!engine.cooperative(), engine.kickEnabled());
-        } else if (before == GameState.MENU && (key == 'k' || key == 'K')) {
-            engine.configure(engine.cooperative(), !engine.kickEnabled());
+            engine.configure(!engine.cooperative());
+        } else if (before == GameState.MENU && (key == 'v' || key == 'V')) {
+            engine.configurePvp(!engine.pvp());
         } else if (before == GameState.MENU && (key == 'g' || key == 'G')) {
             nextMap();
         } else if (before == GameState.MENU && (key == 's' || key == 'S')) {
             sound.toggle();
         } else {
-            engine.accept(KeyBindings.decode(key, before, engine.cooperative()));
+            engine.accept(KeyBindings.decode(key, before, engine.cooperative() || engine.pvp()));
         }
         if (engine.state() != before) {
             input.discardUnless(pending -> pending == END_OF_INPUT || pending == CTRL_C);

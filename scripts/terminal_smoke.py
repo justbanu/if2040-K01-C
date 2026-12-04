@@ -62,7 +62,7 @@ try:
     key("m"); key("g"); expect("acak mudah"); key("g"); key("g"); key("g")
     key("1"); expect("PLAYING"); expect("Nyawa 3/5")
     key("\x1b[C", 0.35); expect("Power-up: REMOTE")
-    key("b", 0.1)
+    key(" ", 0.1)
     assert re.search(r"Bomb NORMAL\s+1/1", text()), "Bomb capacity not displayed"
     key("a", 0.35); key("s", 0.35)
     key("p"); expect("PAUSED:")

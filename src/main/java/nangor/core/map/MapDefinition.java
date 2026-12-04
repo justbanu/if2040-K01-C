@@ -18,9 +18,23 @@ public final class MapDefinition {
     private final List<EnemySpec> enemies;
     private final Arena arena;
     private final Map<Position, PowerUpType> powerUps;
+    /** Spawn P2 pada map PvP; null pada map biasa. */
+    private final Position secondSpawn;
 
     MapDefinition(List<String> rows, Position playerSpawn, Position bossSpawn, Position exit, Position remote,
                   List<EnemySpec> enemies, Arena arena, Map<Position, PowerUpType> powerUps) {
+        this(rows, playerSpawn, bossSpawn, exit, remote, enemies, arena, powerUps, null);
+    }
+
+    /** Map PvP: dua spawn, tanpa boss, exit, Remote jaminan, maupun enemy. */
+    MapDefinition(List<String> rows, Position playerSpawn, Position secondSpawn) {
+        this(rows, playerSpawn, null, null, null, List.of(), null, Map.of(), secondSpawn);
+    }
+
+    private MapDefinition(List<String> rows, Position playerSpawn, Position bossSpawn, Position exit, Position remote,
+                          List<EnemySpec> enemies, Arena arena, Map<Position, PowerUpType> powerUps,
+                          Position secondSpawn) {
+        this.secondSpawn = secondSpawn;
         this.rows = List.copyOf(rows);
         this.playerSpawn = playerSpawn;
         this.bossSpawn = bossSpawn;
@@ -29,7 +43,9 @@ public final class MapDefinition {
         this.enemies = List.copyOf(enemies);
         this.arena = arena;
         Map<Position, PowerUpType> items = new LinkedHashMap<>();
-        items.put(remote, PowerUpType.REMOTE);
+        if (remote != null) {
+            items.put(remote, PowerUpType.REMOTE);
+        }
         items.putAll(powerUps);
         this.powerUps = java.util.Collections.unmodifiableMap(items);
     }
@@ -40,6 +56,8 @@ public final class MapDefinition {
 
     public List<String> rows() { return rows; }
     public Position playerSpawn() { return playerSpawn; }
+    public Position secondSpawn() { return secondSpawn; }
+    public boolean pvp() { return secondSpawn != null; }
     public Position bossSpawn() { return bossSpawn; }
     public Position exit() { return exit; }
     /** Remote Detonator yang dijamin tersedia. */

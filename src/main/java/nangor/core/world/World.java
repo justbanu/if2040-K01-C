@@ -113,6 +113,11 @@ public final class World {
         return (int) bombs.all().stream().filter(b -> b.ownerId() == owner.id()).count();
     }
 
+    /** Bomb milik pemain yang belum meledak; dipakai PvP agar slot kembali tepat saat meledak. */
+    public int armedBombsOwned(Player owner) {
+        return (int) bombs.all().stream().filter(b -> b.armed() && b.ownerId() == owner.id()).count();
+    }
+
     public boolean bombCanEnter(Position p) {
         return walkable(p) && bombAt(p) == null && enemyAt(p) == null && playerAt(p) == null;
     }

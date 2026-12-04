@@ -34,7 +34,7 @@ public final class GameWindow extends JFrame {
     private final JPanel game = new JPanel(new BorderLayout(8, 8));
     private final SwingRenderer arena = new SwingRenderer();
     private final JCheckBox coop = new JCheckBox("Dua pemain (co-op)");
-    private final JCheckBox kick = new JCheckBox("Bomb Kick", true);
+    private final JCheckBox pvp = new JCheckBox("PvP 2 pemain");
     private final JLabel soundLabel = new JLabel();
     private final JLabel mapLabel = new JLabel("Map: Green Garden asli");
     private final GameplayHud hud;
@@ -71,8 +71,8 @@ public final class GameWindow extends JFrame {
         setMinimumSize(new Dimension(820, 760)); setSize(1100, 820); setLocationByPlatform(true);
     }
 
-    public void setModes(boolean cooperative, boolean bombKick) {
-        coop.setSelected(cooperative); kick.setSelected(bombKick);
+    public void setModes(boolean cooperative, boolean versus) {
+        coop.setSelected(cooperative); pvp.setSelected(versus);
     }
 
     /** Memakai map selain bawaan (opsi --map atau --random); tombol Reset tetap kembali ke bawaan. */
@@ -121,13 +121,16 @@ public final class GameWindow extends JFrame {
         reset.setToolTipText("Kembali ke map Green Garden bawaan"); reset.setFont(GameAssets.font(16f));
         reset.setPreferredSize(new Dimension(76, 32)); mapRow.add(reset, BorderLayout.EAST);
         mapRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36)); settings.add(mapRow); settings.add(Box.createVerticalStrut(6));
-        for (JCheckBox option : new JCheckBox[]{coop, kick}) {
+        for (JCheckBox option : new JCheckBox[]{coop, pvp}) {
             option.setFont(GameAssets.font(20f)); option.setForeground(GameTheme.PAPER); option.setOpaque(false);
             option.setIcon(GameAssets.icon("checkbox-off", 28, 28)); option.setSelectedIcon(GameAssets.icon("checkbox-on", 28, 28));
             option.setRolloverIcon(option.getIcon()); option.setRolloverSelectedIcon(option.getSelectedIcon());
             option.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));            option.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
             settings.add(option);
         }
+        // Co-op dan PvP saling eksklusif: mencentang satu melepas yang lain.
+        coop.addItemListener(e -> { if (coop.isSelected()) pvp.setSelected(false); });
+        pvp.addItemListener(e -> { if (pvp.isSelected()) coop.setSelected(false); });
         bestLabel.setFont(GameAssets.font(16f)); settings.add(bestLabel);
         for (java.awt.Component component : settings.getComponents()) {
             component.setForeground(GameTheme.PAPER);
@@ -201,7 +204,7 @@ public final class GameWindow extends JFrame {
     }
 
     boolean cooperative() { return coop.isSelected(); }
-    boolean bombKick() { return kick.isSelected(); }
+    boolean pvp() { return pvp.isSelected(); }
     void fadeToMenu(long now) { transition.begin(now); }
     void showMenu() { cards.show(screens, "menu"); }
     void showIntro() { intro.reset(); cards.show(screens, "intro"); }
@@ -233,7 +236,9 @@ public final class GameWindow extends JFrame {
         boolean show = snapshot.state() == GameState.PAUSED || snapshot.state() == GameState.WIN || snapshot.state() == GameState.LOSE;
         boolean changed = pauseOverlay.isVisible() != show;
         pauseOverlay.setVisible(show);
-        pauseTitle.setText(snapshot.state() == GameState.WIN ? "Kebun terselamatkan!"
+        boolean versus = "PVP".equals(snapshot.bossStage());
+        pauseTitle.setText(versus && snapshot.state() != GameState.PAUSED ? snapshot.message()
+                : snapshot.state() == GameState.WIN ? "Kebun terselamatkan!"
                 : snapshot.state() == GameState.LOSE ? "Permainan berakhir" : "Permainan dijeda");
         boolean ended = snapshot.state() == GameState.WIN || snapshot.state() == GameState.LOSE;
         endScores.setText((ended ? "Skor akhir " : "Skor ") + snapshot.score() + " / Terbaik " + best(controller.highScores(), 1));
@@ -258,16 +263,18 @@ public final class GameWindow extends JFrame {
     void showHelp() {
         JTextArea text = new JTextArea("Tujuan: kalahkan 5 enemy dan Draco, lalu masuk X sebelum 300 detik.\n"
                 + "Draco rentan 4 detik setelah Fire Breath atau Swoop. Hindari ! dan ^.\n\n"
-                + "P1: WASD gerak; Spasi/B bomb; 1/2/3 (E Pumped) jenis; Q remote; Shift perisai.\n"
+                + "P1: WASD gerak; Spasi bomb; 1/2/3 (E Pumped) jenis; Q remote; Shift perisai.\n"
                 + "P2: Panah gerak; Enter bomb; J/K/L jenis; / remote; Ctrl perisai.\n"
                 + "P atau Escape: jeda/lanjut. M: suara aktif/mati. Kehilangan fokus menjeda.\n\n"
                 + "Normal: fuse 3 s. Pumped: 4,5 s, jangkauan +2, menghancurkan R.\n"
                 + "Remote: ambil r, pilih jenis Remote, lalu detonasi milik sendiri.\n"
-                + "Bomb Kick: bergerak ke arah bomb; bomb meluncur sampai terhalang.\n"
+                + "Bomb Kick (selalu aktif): bergerak ke arah bomb; bomb meluncur sampai terhalang.\n"
                 + "Perisai: kebal 2 s, cooldown 12 s. Pause membekukan cooldown.\n\n"
                 + "+ kapasitas | f jangkauan | s kecepatan | r remote | h nyawa\n"
-                + "Co-op: power-up untuk pengambil; skor/timer bersama; ledakan dapat\n"
-                + "melukai kedua pemain. LOSE jika keduanya habis nyawa atau waktu habis.\n\n"
+                + "Co-op: power-up dibagi ke kedua pemain; skor/timer bersama; ledakan dapat\n"
+                + "melukai kedua pemain; pemain boleh menempati tile yang sama. LOSE jika\n"
+                + "keduanya habis nyawa atau waktu habis.\n"
+                + "PvP: arena tanpa enemy, pemain saling menghalangi, yang terakhir hidup menang.\n\n"
                 + "Map Maker: pilih tile lalu klik atau Tab/Spasi. Map acak mengisi arena\n"
                 + "sesuai kesulitan. Urungkan membatalkan\n"
                 + "edit. Simpan/Muat memakai satu file .map. Pakai map untuk bermain.\n"

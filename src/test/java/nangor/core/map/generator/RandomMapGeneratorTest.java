@@ -39,7 +39,7 @@ class RandomMapGeneratorTest {
                 // Round trip lewat format Map Maker.
                 assertEquals(map.editableRows(), MapLoader.custom(map.editableRows()).editableRows());
                 GameEngine engine = new GameEngine(map, new Random(seed), () -> 0);
-                engine.configure(true, true);
+                engine.configure(true);
                 engine.accept(GameCommand.Action.START);
                 assertEquals(GameState.PLAYING, engine.state());
             }

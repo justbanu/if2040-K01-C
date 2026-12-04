@@ -10,7 +10,7 @@ import nangor.runtime.Renderer;
 
 public final class TerminalRenderer implements Renderer {
     /** Informasi di luar snapshot: mode yang dipilih dan papan skor. */
-    public record MenuInfo(boolean cooperative, boolean kick, List<Integer> top, String map, boolean sound) { }
+    public record MenuInfo(boolean cooperative, List<Integer> top, String map, boolean sound, boolean pvp) { }
 
     private final Supplier<MenuInfo> info;
     private final PrintWriter out;
@@ -27,7 +27,7 @@ public final class TerminalRenderer implements Renderer {
             b.append("MENU\n\n")
              .append("  1  Start Game\n  2  How to Play\n  3  Exit\n\n")
              .append("  C  Co-op 2 pemain : ").append(info.cooperative() ? "ON" : "OFF").append('\n')
-             .append("  K  Bomb Kick      : ").append(info.kick() ? "ON" : "OFF").append('\n')
+             .append("  V  PvP 2 pemain  : ").append(info.pvp() ? "ON (arena PvP)" : "OFF").append('\n')
              .append("  G  Ganti map      : ").append(info.map()).append('\n')
              .append("  S  Suara          : ").append(info.sound() ? "ON" : "OFF").append("\n\n")
              .append("Skor terbaik: ").append(scores(info.top())).append("\n\n")
@@ -36,11 +36,13 @@ public final class TerminalRenderer implements Renderer {
             b.append("HOW TO PLAY\n\n")
              .append("Kalahkan 5 Normal Enemy dan Draco, lalu capai X dalam 300 detik.\n\n")
              .append("KONTROL\n")
-             .append("  WASD / panah  Gerak                 B / Spasi  Pasang bomb\n")
+             .append("  WASD / panah  Gerak                 Spasi      Pasang bomb\n")
              .append("  1 Normal      2 / E Pumped          3 Remote (setelah ambil r)\n")
              .append("  Q Detonate    P Pause    Saat jeda: P lanjut, R restart, M menu, Q keluar\n\n")
-             .append("  V Perisai (2 dtk; cooldown 12 dtk). Bomb Kick: gerak ke bomb.\n")
-             .append("  Co-op: P2 panah, Enter bomb, J/K/L jenis, / remote, C perisai.\n\n")
+             .append("  V Perisai (2 dtk; cooldown 12 dtk). Bomb Kick (selalu aktif): gerak ke bomb.\n")
+             .append("  Co-op: P2 panah, Enter bomb, J/K/L jenis, / remote, C perisai.\n")
+             .append("  Co-op: power-up dibagi ke kedua pemain; pemain boleh bertumpuk.\n")
+             .append("  PvP (V di menu): kontrol sama dengan co-op; pemain terakhir yang hidup menang.\n\n")
              .append("BOMB DAN BOSS\n")
              .append("  Normal: 3 dtk. Pumped: 4,5 dtk, jangkauan +2, merusak R.\n")
              .append("  Remote: ambil r, lalu Q untuk meledakkan semua bomb remote.\n")
@@ -55,8 +57,11 @@ public final class TerminalRenderer implements Renderer {
              .append("Tekan tombol apa pun untuk kembali ke menu.\n");
         } else if (s.player() != null) {
             var p = s.player();
+            if ("PVP".equals(s.bossStage())) {
+                b.append(String.format("%-9s PVP ARENA%n", s.state()));
+            }
             int hp = s.enemies().stream().filter(e -> e.kind().equals("DRACO")).mapToInt(GameSnapshot.EnemyView::health).sum();
-            b.append(String.format("%-9s Draco %d/8 | Fase %d | %s%s%n", s.state(), hp,
+            if (!"PVP".equals(s.bossStage())) b.append(String.format("%-9s Draco %d/8 | Fase %d | %s%s%n", s.state(), hp,
                     s.bossPhase(), s.bossStage(), s.vulnerable() ? " | RENTAN" : ""));
             b.append(String.format("Nyawa %d/5  |  %s %d  |  Waktu %03ds%n", p.lives(),
                     s.state() == GameState.WIN || s.state() == GameState.LOSE ? "SKOR AKHIR" : "Skor",
@@ -84,7 +89,7 @@ public final class TerminalRenderer implements Renderer {
                 b.append("PAUSED: P lanjut  |  R restart  |  M menu  |  Q keluar\n");
             else if (s.state() == GameState.WIN || s.state() == GameState.LOSE)
                 b.append("R restart  |  M menu  |  Q keluar\n");
-            else b.append("WASD/panah gerak  |  B pasang  |  1/2/3 bomb  |  Q ledak  |  P pause\n");
+            else b.append("WASD/panah gerak  |  Spasi pasang  |  1/2/3 bomb  |  Q ledak  |  P pause\n");
             if (s.state() == GameState.WIN || s.state() == GameState.LOSE)
                 b.append("Skor terbaik: ").append(scores(info.top())).append('\n');
             b.append("Pesan: ").append(s.message()).append('\n');

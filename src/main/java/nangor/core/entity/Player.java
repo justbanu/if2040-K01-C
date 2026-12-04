@@ -28,6 +28,7 @@ public final class Player extends Entity {
     private long shieldUntil;
     private long nextShield;
     private long nextMove;
+    private long shieldCooldownMillis = SHIELD_COOLDOWN_MILLIS;
 
     public Player(long id, Position spawn) {
         super(id, spawn);
@@ -44,6 +45,8 @@ public final class Player extends Entity {
     public long moveInterval() { return BASE_MOVE_MILLIS * 2 / (2 + speedLevel); }
 
     public boolean invulnerable(long now) { return now < invulnerableUntil || now < shieldUntil; }
+    /** Perisai sedang aktif (berbeda dari kebal setelah terkena damage). */
+    public boolean shielded(long now) { return now < shieldUntil; }
     public boolean canMove(long now) { return now >= nextMove; }
     public void face(Direction next) { direction = next; }
     public void startMoveCooldown(long now) { nextMove = now + moveInterval(); }
@@ -78,9 +81,22 @@ public final class Player extends Entity {
             return false;
         }
         shieldUntil = now + SHIELD_MILLIS;
-        nextShield = now + SHIELD_COOLDOWN_MILLIS;
+        nextShield = now + shieldCooldownMillis;
         return true;
     }
+
+    public long shieldCooldownMillis() { return shieldCooldownMillis; }
+
+    /** Mode PvP memakai cooldown yang berbeda. */
+    public void setShieldCooldownMillis(long millis) { shieldCooldownMillis = millis; }
+
+    /** Perisai memblokir ledakan: sisa cooldown dipangkas menjadi paling lama {@code maxMillis}. */
+    public void shortenShieldCooldown(long now, long maxMillis) {
+        nextShield = Math.min(nextShield, now + maxMillis);
+    }
+
+    /** Mode PvP memulai dengan kapasitas penuh. */
+    public void setBombCapacity(int capacity) { bombCapacity = Math.min(MAX_CAPACITY, capacity); }
 
     public long shieldCooldown(long now) { return Math.max(0, nextShield - now); }
 

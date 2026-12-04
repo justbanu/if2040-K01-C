@@ -2,7 +2,7 @@
 
 Permainan Bomberman berbasis Java untuk Tugas Besar IF2010 (Map A, Green Garden). Kalahkan lima Normal Enemy
 dan Draco, lalu masuk pintu keluar sebelum 300 detik habis. Tersedia mode terminal dan GUI, untuk satu pemain
-atau dua pemain co-op.
+dua pemain co-op, atau dua pemain PvP di arena terpisah.
 
 ## Kebutuhan
 - JDK 17 atau lebih baru
@@ -19,12 +19,13 @@ atau dua pemain co-op.
 | `make test` | menjalankan seluruh tes JUnit |
 | `make run` | mode terminal |
 | `make gui` | mode GUI |
+| `make pvp` | mode terminal, langsung memilih PvP |
 | `make smoke` | uji keyboard nyata pada pseudo-terminal (macOS/Linux) |
 | `make web` | menyalin JAR ke `web/` untuk edisi browser |
 | `make docs` | membuat ulang PDF di `doc/`, lihat [doc/README.md](doc/README.md) |
 | `make clean` | menghapus hasil build |
 
-    java -jar target/nangor-blast.jar [--gui | --plain] [--coop] [--no-kick]
+    java -jar target/nangor-blast.jar [--gui | --plain] [--coop | --pvp]
          [--map FILE | --random mudah|normal|sulit] [--mute]
          [--config DIR] [--scores FILE] [--seed NUMBER]
 
@@ -32,8 +33,8 @@ atau dua pemain co-op.
 |---|---|
 | `--gui` | buka GUI Swing |
 | `--plain` | terminal tanpa raw mode (input dari pipe, diakhiri Enter) |
-| `--coop` | dua pemain |
-| `--no-kick` | matikan Bomb Kick |
+| `--coop` | dua pemain (tidak dapat digabung dengan `--pvp`) |
+| `--pvp` | dua pemain saling melawan di arena PvP |
 | `--map FILE` | muat map buatan Map Maker |
 | `--random LEVEL` | mulai dengan map acak |
 | `--mute` | tanpa suara |
@@ -50,6 +51,8 @@ atau dua pemain co-op.
 | Terminal co-op | `make run`, tekan `C`, lalu `1` |
 | GUI satu pemain | `make gui`, "Mulai Permainan", "Mulai permainan" |
 | GUI co-op | centang "Dua pemain (co-op)" sebelum mulai |
+| Terminal PvP | `make pvp` lalu `1`, atau `make run`, tekan `V`, lalu `1` |
+| GUI PvP | centang "PvP 2 pemain" sebelum mulai |
 | Pause, restart, menu | `P` saat bermain; di terminal lalu `P`, `R`, `M`, atau `Q`; di GUI pakai panel jeda |
 | Petunjuk dan input invalid | di menu terminal tekan `2`; tekan tombol sembarang seperti `x` |
 | Map tidak valid | `java -jar target/nangor-blast.jar --map config/green-garden.properties` (pesan galat, exit code 1) |
@@ -59,10 +62,11 @@ atau dua pemain co-op.
 | Bonus | Cara menunjukkan |
 |---|---|
 | B01 GUI (MVC) | `make gui` |
-| B02 Bomb Kick | pasang bomb, menjauh satu tile, lalu bergerak ke arah bomb. Matikan lewat `K` (terminal) atau checkbox (GUI) |
+| B02 Bomb Kick | pasang bomb, menjauh satu tile, lalu bergerak ke arah bomb (selalu aktif, tidak bisa dimatikan) |
 | B03 Map Maker | GUI, "Map Maker": pilih tile, klik arena, "Urungkan", "Validasi", "Simpan map", "Muat map", "Pakai map" |
 | B03 map acak | di Map Maker pilih kesulitan lalu "Map acak"; di terminal tekan `G` di menu; atau `--random sulit` |
 | B04 Co-op | dua pemain pada satu keyboard (GUI disarankan karena mendukung tombol ditahan bersamaan) |
+| Kreativitas: PvP | `make pvp`; lihat [Mode PvP](#mode-pvp) untuk aturan yang bisa didemokan |
 | B05 Design pattern | lihat tabel di bawah |
 | Kreativitas: perisai | `V`/`C` (terminal) atau `Shift`/`Ctrl` (GUI) |
 | Kreativitas: suara | aktif otomatis; `S` di menu terminal atau `M` di GUI |
@@ -70,18 +74,19 @@ atau dua pemain co-op.
 | Kreativitas: web | `make web`, lalu `npx http-server web` dan buka alamat yang dicetak |
 
 ## Kontrol
-| Aksi | Pemain 1 | Pemain 2 (co-op) |
+| Aksi | Pemain 1 | Pemain 2 (co-op dan PvP) |
 |---|---|---|
 | Gerak | WASD (di terminal saat sendirian juga panah) | panah |
-| Pasang bomb | Spasi / B | Enter |
+| Pasang bomb | Spasi | Enter |
 | Jenis bomb | 1, 2 atau E, 3 | J, K, L |
 | Detonasi remote | Q | / |
 | Perisai | V (terminal), Shift (GUI) | C (terminal), Ctrl (GUI) |
 | Jeda | P (GUI juga Escape) | |
 | Suara | S di menu terminal, M saat bermain di GUI | |
 
-Menu terminal: `1` mulai, `2` cara bermain, `3` keluar, `C` co-op, `K` Bomb Kick, `G` ganti map
-(asli, mudah, normal, sulit), `S` suara.
+Menu terminal: `1` mulai, `2` cara bermain, `3` keluar, `C` co-op, `V` PvP, `G` ganti map
+(asli, mudah, normal, sulit), `S` suara. Co-op dan PvP tidak bisa aktif bersamaan; memilih satu mematikan yang
+lain (begitu juga checkbox di GUI).
 
 ## Gameplay singkat
 - Awal: 3 nyawa (maks 5), 1 bomb (maks 3), jangkauan 1 (maks 5). Setelah kena damage: respawn di tile kosong
@@ -89,22 +94,40 @@ Menu terminal: `1` mulai, `2` cara bermain, `3` keluar, `C` co-op, `K` Bomb Kick
 - Bomb: Normal (fuse 3 s), Pumped (4,5 s, jangkauan +2, damage boss 2, menghancurkan `R`), Remote (tanpa fuse,
   perlu `r`). Ledakan 0,5 s ke empat arah, dengan chain reaction.
 - Block: `#` permanen, `D` rapuh (30% menjatuhkan power-up), `R` hanya hancur oleh Pumped.
-- Power-up: `+` kapasitas, `f` jangkauan, `s` kecepatan, `r` remote, `h` nyawa.
+- Power-up: `+` kapasitas, `f` jangkauan, `s` kecepatan, `r` remote, `h` nyawa. Pada co-op, power-up yang
+  diambil satu pemain juga berlaku untuk pemain lain yang masih hidup; pada PvP hanya untuk pengambilnya.
 - Enemy: patrol dan chase (deteksi jarak 3). Draco: 8 HP, fase 2 saat HP <= 4, serangan Fire Breath, Bite,
   Swoop, Wing Gust; peringatan 1 s, cooldown 5 s, rentan 4 s setelah Fire Breath atau Swoop.
 - Skor: 100 per enemy, 500 Draco; saat WIN ditambah 100 per nyawa dan 10 per detik tersisa.
 - Legenda: `P` pemain (`p` saat kebal), `2` pemain kedua, `E` enemy, `B` Draco, `X` keluar, `o O @` bomb,
   `*` ledakan, `!` peringatan, `^` serangan.
 
+## Mode PvP
+Dua pemain saling melawan di `config/pvp-arena.map` (14 x 10, tanpa enemy, Draco, maupun exit). P1 mulai di
+(1,1) dan P2 di (12,8), dihitung dari 0. Kontrol sama dengan co-op. Semua angka ada di `PvpRules`.
+
+| Aturan | Isi |
+|---|---|
+| Menang | pemain terakhir yang masih punya nyawa; keduanya habis bersamaan atau waktu habis berarti seri |
+| Damage | tidak respawn; tetap di tile yang sama dan kebal 1,5 s |
+| Bomb | kapasitas awal dan maksimum 3; slot kembali tepat saat bomb meledak, termasuk bomb yang ditendang |
+| Perisai | cooldown 18 s. Bila menahan ledakan, cooldown menjadi paling lama 3 s (Normal), 1 s (Pumped), atau 0 (Remote) |
+| Power-up | muncul acak tiap 5-8 s di lantai kosong (bukan block, bomb, power-up, atau tile pemain), paling banyak 3 |
+| Bomb Kick | selalu aktif. Normal Bomb yang ditendang langsung meledak saat mencapai lawan; Pumped dan Remote berhenti seperti biasa |
+| Tabrakan | pemain saling menghalangi seperti tembok, tanpa damage |
+
+Map PvP divalidasi tersendiri (`MapLoader.parsePvp`): hanya `#`, `.`, dan tepat dua `P` yang saling
+terjangkau. Validator map kampanye tidak berubah. Skor PvP tidak masuk high score.
+
 ## Bonus
 | Bonus | Isi |
 |---|---|
 | B01 GUI | intro, menu, HUD, sprite, partikel; `GameController` (controller), `GameWindow`/`SwingRenderer` (view), `GameEngine` (model) |
-| B02 Bomb Kick | bomb meluncur 100 ms per tile sampai terhalang block, bomb, enemy, atau pemain; fuse tetap |
+| B02 Bomb Kick | selalu aktif; bomb meluncur 100 ms per tile sampai terhalang block, bomb, enemy, atau pemain; fuse tetap |
 | B03 Map Maker | edit, urungkan (100 langkah), validasi, simpan/muat atomik, pakai, map acak 3 tingkat |
-| B04 Local Multiplayer | nyawa, kapasitas, power-up personal; skor dan timer bersama; LOSE bila keduanya habis nyawa |
+| B04 Local Multiplayer | nyawa dan bomb personal; power-up dibagi ke kedua pemain (pemain yang habis nyawa tidak ikut); skor dan timer bersama; pemain boleh menempati tile yang sama; LOSE bila keduanya habis nyawa |
 | B05 Design Pattern | lima pola: Strategy, Factory Method, Command, State, Observer; Memento sebagai tambahan |
-| Kreativitas | perisai (2 s, cooldown 12 s), map acak, efek suara sintesis tanpa berkas aset, lima skor terbaik, edisi browser |
+| Kreativitas | mode PvP, perisai (2 s, cooldown 12 s; 18 s di PvP), map acak, efek suara sintesis tanpa berkas aset, lima skor terbaik, edisi browser |
 
 ## Arsitektur paket
 
@@ -117,7 +140,7 @@ Menu terminal: `1` mulai, `2` cara bermain, `3` keluar, `C` co-op, `K` Bomb Kick
     │   ├── bomb             Bomb dan turunannya, Explosion
     │   ├── enemy            Enemy, strategi gerak, Draco dan tahapannya
     │   ├── world            keadaan satu sesi
-    │   ├── rules            bomb, ledakan, damage, respawn, aksi pemain, menang/kalah
+    │   ├── rules            bomb, ledakan, damage, respawn, aksi pemain, menang/kalah, aturan PvP
     │   ├── event            EventBus<E>, GameEvent, EventLogger
     │   └── score            perhitungan dan penyimpanan skor
     ├── runtime              thread, antrean input, pemetaan tombol, high score, pilihan map
@@ -193,7 +216,7 @@ Mengikuti pembagian pada README repo kelompok saat Milestone 1.
 | B01 sampai B05, kreativitas | diimplementasikan |
 
 ## Pengujian
-`make test`: aturan player dan bomb, Draco, validasi map, skor, alur game, bonus, thread paralel, terminal,
+`make test`: aturan player dan bomb, Draco, validasi map, skor, alur game, bonus, aturan PvP, thread paralel, terminal,
 GUI tanpa layar, suara dengan perangkat tiruan, map acak (200 seed per tingkat), dan satu campaign sampai
 menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
 
@@ -209,6 +232,9 @@ menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
 - Wing Gust dapat dipilih dari posisi mana pun; serangan lain butuh pemain sejajar.
 - Bila waktu atau nyawa habis bersamaan dengan syarat menang, hasilnya LOSE.
 - Map buatan dan acak: enemy bergantian chase dan patrol, arena Draco radius dua tile.
+- PvP: hasil seri memakai layar LOSE dengan pesan "Seri.". Normal Bomb yang ditendang meledak di tile tepat
+  sebelum lawan; jangkauan minimal 1 sehingga lawan tetap terkena.
+- PvP: power-up acak diambil dari kelima jenis, termasuk Remote dan Heart.
 
 ## Keterbatasan
 - Terminal dan suara baru diuji di macOS; Linux, WSL, dan Windows belum.
@@ -218,3 +244,4 @@ menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
 - Validasi map memeriksa keterjangkauan, bukan jaminan dapat dimenangkan dalam 300 detik.
 - Teks status panjang di footer GUI dapat terpotong.
 - Dua pemain pada satu keyboard dapat terkena ghosting.
+- Map PvP selalu diambil dari JAR; `--config` dan Map Maker tidak mengubahnya.

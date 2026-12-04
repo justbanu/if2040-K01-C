@@ -24,7 +24,8 @@ public final class HighScoreRecorder implements Consumer<GameEvent>, AutoCloseab
 
     @Override
     public void accept(GameEvent event) {
-        if (event instanceof GameEvent.GameEnded ended && !io.isShutdown()) {
+        // Skor PvP tidak dicatat sebagai high score kampanye.
+        if (event instanceof GameEvent.GameEnded ended && !ended.pvp() && !io.isShutdown()) {
             io.execute(() -> board.record(ended.score()));
         }
     }

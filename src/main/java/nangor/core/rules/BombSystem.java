@@ -15,15 +15,19 @@ public final class BombSystem {
     private final World world;
     private final ExplosionSystem explosions;
     private final EventBus<GameEvent> events;
+    private final boolean pvp;
 
-    BombSystem(World world, ExplosionSystem explosions, EventBus<GameEvent> events) {
+    BombSystem(World world, ExplosionSystem explosions, EventBus<GameEvent> events, boolean pvp) {
         this.world = world;
         this.explosions = explosions;
         this.events = events;
+        this.pvp = pvp;
     }
 
     void place(Player player) {
-        if (world.bombsOwned(player) >= player.bombCapacity()) {
+        // PvP: slot kembali tepat saat bomb meledak; mode lain menunggu api padam seperti semula.
+        int used = pvp ? world.armedBombsOwned(player) : world.bombsOwned(player);
+        if (used >= player.bombCapacity()) {
             world.announce("Kapasitas bomb penuh.");
             return;
         }
@@ -52,14 +56,25 @@ public final class BombSystem {
     }
 
     /** @return true bila bomb dapat ditendang ke arah tersebut */
-    boolean kick(Bomb bomb, Direction direction) {
-        if (!world.bombCanEnter(bomb.position().step(direction))) {
+    boolean kick(Bomb bomb, Direction direction, Player kicker) {
+        Position next = bomb.position().step(direction);
+        boolean hitsRival = hitsRival(bomb, next, kicker.id());
+        if (!hitsRival && !world.bombCanEnter(next)) {
             return false;
         }
         events.publish(new GameEvent.BombKicked(bomb.position()));
-        bomb.kick(direction, world.now());
+        bomb.kick(direction, world.now(), kicker.id());
         world.announce("Bomb ditendang!");
+        if (hitsRival) {
+            explosions.detonate(List.of(bomb));
+        }
         return true;
+    }
+
+    /** Aturan kick PvP: Normal Bomb yang meluncur ke tile pemain lain (bukan penendang) langsung meledak. */
+    private boolean hitsRival(Bomb bomb, Position next, long kickerId) {
+        Player target = world.playerAt(next);
+        return pvp && bomb.type() == BombType.NORMAL && target != null && target.id() != kickerId;
     }
 
     void update() {
@@ -71,6 +86,10 @@ public final class BombSystem {
 
     private void slide(Bomb bomb) {
         Position next = bomb.position().step(bomb.slideDirection());
+        if (hitsRival(bomb, next, bomb.kickerId())) {
+            explosions.detonate(List.of(bomb));
+            return;
+        }
         if (!world.bombCanEnter(next)) {
             bomb.stopSliding();
             return;

@@ -30,15 +30,20 @@ final class SnapshotFactory {
             Arrays.fill(row, '.');
         }
         world.blocks().forEach((p, b) -> put(grid, p, b.symbol));
-        put(grid, world.map().exit(), 'X');
+        if (world.map().exit() != null) {
+            put(grid, world.map().exit(), 'X');
+        }
         world.powerUps().forEach((p, power) -> put(grid, p, power.symbol));
         List<String> terrain = rows(grid);
 
         Draco boss = world.boss();
         Set<Position> flames = new HashSet<>();
         world.explosions().all().forEach(e -> flames.addAll(e.tiles()));
-        boss.warningTiles().forEach(p -> put(grid, p, '!'));
-        boss.attackTiles().forEach(p -> put(grid, p, '^'));
+        // Arena PvP tidak memiliki Draco.
+        Set<Position> warning = boss == null ? Set.of() : boss.warningTiles();
+        Set<Position> attack = boss == null ? Set.of() : boss.attackTiles();
+        warning.forEach(p -> put(grid, p, '!'));
+        attack.forEach(p -> put(grid, p, '^'));
         flames.forEach(p -> put(grid, p, '*'));
         world.bombs().all().stream().filter(Bomb::armed).forEach(b -> put(grid, b.position(), b.type().symbol));
 
@@ -63,13 +68,14 @@ final class SnapshotFactory {
                 .toList();
         List<GameSnapshot.PlayerView> views = players.stream().map(p -> view(world, p)).toList();
         return new GameSnapshot(state, rows(grid), views.get(0), enemies, bombs, flames,
-                boss.warningTiles(), boss.attackTiles(), world.score(), world.now(), world.secondsLeft(), message,
-                boss.stageName(), boss.lastPattern(), boss.phase(), boss.vulnerable(world.now()), views, terrain);
+                warning, attack, world.score(), world.now(), world.secondsLeft(), message,
+                boss == null ? "PVP" : boss.stageName(), boss == null ? null : boss.lastPattern(),
+                boss == null ? 1 : boss.phase(), boss != null && boss.vulnerable(world.now()), views, terrain);
     }
 
     private static GameSnapshot.PlayerView view(World world, Player player) {
         return new GameSnapshot.PlayerView(player.position(), player.lives(), player.bombCapacity(),
-                world.bombsOwned(player), player.blastRange(), player.speed(), player.selected(),
+                world.map().pvp() ? world.armedBombsOwned(player) : world.bombsOwned(player), player.blastRange(), player.speed(), player.selected(),
                 player.remoteUnlocked(), player.invulnerable(world.now()), player.shieldCooldown(world.now()));
     }
 

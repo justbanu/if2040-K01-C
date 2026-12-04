@@ -25,18 +25,19 @@ class TerminalGameTest {
         MapRotation maps = new MapRotation(original, new MapRotation.Choice(MapRotation.ORIGINAL_NAME, original), 17);
         SoundPlayer sound = new SoundPlayer(pcm -> { }, true);
         GameEngine engine = new GameEngine(original, new Random(17), System::nanoTime);
-        engine.configure(false, true);
+        engine.configure(false);
         CommandQueue<Integer> queue = new CommandQueue<>(16);
         StringWriter screen = new StringWriter();
         TerminalRenderer renderer = new TerminalRenderer(new PrintWriter(screen), false,
-                () -> new TerminalRenderer.MenuInfo(engine.cooperative(), engine.kickEnabled(), List.of(900),
-                        maps.current().name(), sound.enabled()));
+                () -> new TerminalRenderer.MenuInfo(engine.cooperative(), List.of(900),
+                        maps.current().name(), sound.enabled(), engine.pvp()));
         TerminalGame game = new TerminalGame(engine, queue, renderer, maps, sound);
 
-        game.handle('k');
+        game.handle('v');
+        assertTrue(engine.pvp());
         game.handle('c');
-        assertFalse(engine.kickEnabled());
         assertTrue(engine.cooperative());
+        assertFalse(engine.pvp(), "co-op dan PvP tidak bisa aktif bersamaan");
         game.handle('s');
         assertFalse(sound.enabled());
         game.handle('g');
@@ -50,10 +51,17 @@ class TerminalGameTest {
     }
 
     @Test
+    void onlySpacePlacesBomb() {
+        var playing = GameState.PLAYING;
+        assertEquals(nangor.core.GameCommand.BombAction.PLACE, nangor.runtime.KeyBindings.decode(' ', playing));
+        assertEquals(nangor.core.GameCommand.Action.INVALID, nangor.runtime.KeyBindings.decode('b', playing));
+    }
+
+    @Test
     void screensFitEightyColumns() throws Exception {
         GameEngine engine = new GameEngine(MapLoader.load(Path.of("config")), new Random(17), () -> 0);
-        var info = new TerminalRenderer.MenuInfo(true, true, List.of(5000, 4000, 3000, 2000, 1000),
-                MapRotation.ORIGINAL_NAME, true);
+        var info = new TerminalRenderer.MenuInfo(true, List.of(5000, 4000, 3000, 2000, 1000),
+                MapRotation.ORIGINAL_NAME, true, false);
         for (int key : new int[] {0, '2', 'x', '1', 'p'}) {
             if (key != 0) {
                 engine.accept(nangor.runtime.KeyBindings.decode(key, engine.state()));

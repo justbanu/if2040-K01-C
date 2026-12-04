@@ -17,6 +17,7 @@ import java.util.Set;
 public final class MapLoader {
     private static final String MAP_FILE = "green-garden.map";
     private static final String SETTINGS_FILE = "green-garden.properties";
+    private static final String PVP_MAP_FILE = "pvp-arena.map";
     private static final int NORMAL_ENEMIES = 5;
 
     private MapLoader() { }
@@ -30,6 +31,29 @@ public final class MapLoader {
         } catch (IOException e) {
             throw new MapValidationException("Gagal membaca map: " + e.getMessage(), e);
         }
+    }
+
+    /** Map arena PvP dari folder konfigurasi, atau bawaan JAR bila directory null. */
+    public static MapDefinition loadPvp(Path directory) throws MapValidationException {
+        try (InputStream map = open(directory, PVP_MAP_FILE)) {
+            return parsePvp(new String(map.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+        } catch (IOException e) {
+            throw new MapValidationException("Gagal membaca map PvP: " + e.getMessage(), e);
+        }
+    }
+
+    /** Validator PvP: 14x10, batas #, hanya simbol # . P, tepat 2 P yang saling terjangkau. */
+    public static MapDefinition parsePvp(List<String> rows) throws MapValidationException {
+        requireSize(rows);
+        validateTiles(rows, "#.P");
+        List<Position> players = find(rows, 'P');
+        if (players.size() != 2) {
+            throw new MapValidationException("Map PvP memerlukan tepat 2 P");
+        }
+        if (!reachable(rows, players.get(0), false).contains(players.get(1))) {
+            throw new MapValidationException("Kedua spawn PvP harus saling terjangkau");
+        }
+        return new MapDefinition(rows, players.get(0), players.get(1));
     }
 
     private static InputStream open(Path directory, String name) throws IOException {
@@ -133,10 +157,14 @@ public final class MapLoader {
     }
 
     private static void validateTiles(List<String> rows) throws MapValidationException {
+        validateTiles(rows, "#.DRPEBX");
+    }
+
+    private static void validateTiles(List<String> rows, String allowed) throws MapValidationException {
         for (int y = 0; y < MapDefinition.HEIGHT; y++) {
             for (int x = 0; x < MapDefinition.WIDTH; x++) {
                 char c = rows.get(y).charAt(x);
-                if ("#.DRPEBX".indexOf(c) < 0) {
+                if (allowed.indexOf(c) < 0) {
                     throw new MapValidationException("Simbol map A tidak dikenal: " + c);
                 }
                 boolean border = x == 0 || y == 0 || x == MapDefinition.WIDTH - 1 || y == MapDefinition.HEIGHT - 1;

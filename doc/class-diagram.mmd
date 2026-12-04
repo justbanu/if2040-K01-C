@@ -49,6 +49,10 @@ Session *-- BombSystem
 Session *-- ExplosionSystem
 Session *-- DamageSystem
 Session *-- GameRules
+Session *-- PowerUpSpawner
+Session ..> PvpRules
+DamageSystem ..> PvpRules
+PowerUpSpawner ..> PvpRules
 World *-- "many" EntityStore~T~
 MapLoader ..> MapDefinition
 RandomMapGenerator ..> MapLoader

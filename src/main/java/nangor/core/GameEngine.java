@@ -12,6 +12,8 @@ import nangor.core.event.EventBus;
 import nangor.core.event.EventLogger;
 import nangor.core.event.GameEvent;
 import nangor.core.map.MapDefinition;
+import nangor.core.map.MapLoader;
+import nangor.core.map.MapValidationException;
 import nangor.core.rules.PlayerActions;
 import nangor.core.rules.Session;
 
@@ -34,7 +36,7 @@ public final class GameEngine {
     private Session session;
     private String menuMessage = "Selamat datang di Green Garden.";
     private boolean cooperative;
-    private boolean kickEnabled;
+    private boolean pvp;
     private long lastNanos;
     private long pendingNanos;
 
@@ -48,14 +50,29 @@ public final class GameEngine {
 
     public EventBus<GameEvent> events() { return events; }
 
-    /** Memilih mode; hanya sah dari menu. */
-    public void configure(boolean cooperativeMode, boolean bombKick) {
+    /** Memilih mode co-op; hanya sah dari menu. Co-op dan PvP tidak bisa aktif bersamaan. */
+    public void configure(boolean cooperativeMode) {
         locked(() -> {
             if (state != GameState.MENU) {
                 throw new IllegalStateException("Pilih mode dari menu");
             }
             cooperative = cooperativeMode;
-            kickEnabled = bombKick;
+            if (cooperativeMode) {
+                pvp = false;
+            }
+        });
+    }
+
+    /** Mode PvP memakai map arena sendiri; hanya sah dari menu. Mengaktifkannya mematikan co-op. */
+    public void configurePvp(boolean enabled) {
+        locked(() -> {
+            if (state != GameState.MENU) {
+                throw new IllegalStateException("Pilih mode dari menu");
+            }
+            pvp = enabled;
+            if (enabled) {
+                cooperative = false;
+            }
         });
     }
 
@@ -123,7 +140,7 @@ public final class GameEngine {
 
     public boolean cooperative() { return locked(() -> cooperative); }
 
-    public boolean kickEnabled() { return locked(() -> kickEnabled); }
+    public boolean pvp() { return locked(() -> pvp); }
 
     public GameSnapshot snapshot() {
         return locked(() -> session == null
@@ -157,7 +174,7 @@ public final class GameEngine {
 
     private void finish(GameState result) {
         state = result;
-        events.publish(new GameEvent.GameEnded(result, session.world().score(), cooperative));
+        events.publish(new GameEvent.GameEnded(result, session.world().score(), cooperative, pvp));
     }
 
     private void locked(Runnable action) {
@@ -181,8 +198,9 @@ public final class GameEngine {
     private final class Flow implements GameFlow {
         @Override public void startSession() {
             try {
-                session = new Session(map, random, events, cooperative, kickEnabled);
-            } catch (IllegalStateException e) {
+                MapDefinition used = pvp ? MapLoader.loadPvp(null) : map;
+                session = new Session(used, random, events, cooperative);
+            } catch (IllegalStateException | MapValidationException e) {
                 state = GameState.MENU;
                 menuMessage = e.getMessage();
                 return;

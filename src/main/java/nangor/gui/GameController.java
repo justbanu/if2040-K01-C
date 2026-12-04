@@ -87,7 +87,7 @@ public final class GameController {
         engine = new GameEngine(map, new Random(seed), System::nanoTime);
         engine.events().subscribe(scores);
         engine.events().subscribe(sound);
-        engine.configure(view.cooperative(), view.bombKick()); engine.accept(GameCommand.Action.START);
+        engine.configure(view.cooperative()); engine.configurePvp(view.pvp()); engine.accept(GameCommand.Action.START);
         if (engine.state() == GameState.MENU) {
             String reason = engine.snapshot().message(); engine = null;
             view.showError("Map tidak mendukung mode ini", reason);
@@ -140,7 +140,7 @@ public final class GameController {
                 && scores.top().equals(displayedScores)) return;
         if (engine.state() == GameState.PLAYING) {
             moveHeld(0, new int[]{KeyEvent.VK_W, KeyEvent.VK_D, KeyEvent.VK_S, KeyEvent.VK_A});
-            if (engine.cooperative()) moveHeld(1, new int[]{KeyEvent.VK_UP, KeyEvent.VK_RIGHT, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT});
+            if (engine.cooperative() || engine.pvp()) moveHeld(1, new int[]{KeyEvent.VK_UP, KeyEvent.VK_RIGHT, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT});
         }
         renderEngine();
     }
@@ -172,7 +172,6 @@ public final class GameController {
         bindPlayer(input, KeyEvent.VK_ENTER, 1, GameCommand.BombAction.PLACE);
         bindPlayer(input, KeyEvent.VK_SLASH, 1, GameCommand.BombAction.DETONATE);
         bindPlayer(input, KeyEvent.VK_CONTROL, 1, GameCommand.BombAction.SHIELD);
-        bindPlayer(input, KeyEvent.VK_B, 0, GameCommand.BombAction.PLACE);
         bindPlayer(input, KeyEvent.VK_E, 0, new GameCommand.Select(BombType.PUMPED));
         int[] p1 = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3}, p2 = {KeyEvent.VK_J, KeyEvent.VK_K, KeyEvent.VK_L};
         for (int i = 0; i < BombType.values().length; i++) {

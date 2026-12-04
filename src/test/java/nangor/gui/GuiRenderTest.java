@@ -16,7 +16,7 @@ class GuiRenderTest {
     void assetsLoadAndArenaPaintsHeadless() throws Exception {
         GameAssets.preload();
         GameEngine engine = new GameEngine(MapLoader.load(Path.of("config")), new Random(17), () -> 0);
-        engine.configure(true, true);
+        engine.configure(true);
         engine.accept(GameCommand.Action.START);
         SwingUtilities.invokeAndWait(() -> {
             SwingRenderer renderer = new SwingRenderer();

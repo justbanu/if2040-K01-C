@@ -25,7 +25,7 @@ import nangor.terminal.TerminalGame;
 import nangor.terminal.TerminalRenderer;
 
 public final class Main {
-    private static final String USAGE = "java -jar target/nangor-blast.jar [--gui | --plain] [--coop] [--no-kick] "
+    private static final String USAGE = "java -jar target/nangor-blast.jar [--gui | --plain] [--coop | --pvp] "
             + "[--map FILE | --random mudah|normal|sulit] [--mute] [--config DIR] [--scores FILE] [--seed NUMBER]";
 
     private Main() { }
@@ -34,7 +34,7 @@ public final class Main {
         boolean plain;
         boolean gui;
         boolean coop;
-        boolean kick = true;
+        boolean pvp;
         boolean sound = true;
         Difficulty random;
         Path config;
@@ -85,8 +85,7 @@ public final class Main {
                 case "--plain" -> options.plain = true;
                 case "--gui" -> options.gui = true;
                 case "--coop" -> options.coop = true;
-                case "--kick" -> options.kick = true;
-                case "--no-kick" -> options.kick = false;
+                case "--pvp" -> options.pvp = true;
                 case "--mute" -> options.sound = false;
                 case "--random" -> options.random = Difficulty.parse(value(args, ++i));
                 case "--map" -> options.map = Path.of(value(args, ++i));
@@ -98,6 +97,9 @@ public final class Main {
         }
         if (options.gui && options.plain) {
             throw new IllegalArgumentException("--gui tidak dapat digabung dengan --plain");
+        }
+        if (options.coop && options.pvp) {
+            throw new IllegalArgumentException("--coop tidak dapat digabung dengan --pvp");
         }
         if (options.map != null && options.random != null) {
             throw new IllegalArgumentException("--map tidak dapat digabung dengan --random");
@@ -123,7 +125,7 @@ public final class Main {
             if (chosen.map() != original) {
                 window.useMap(chosen.name(), chosen.map());
             }
-            window.setModes(options.coop, options.kick);
+            window.setModes(options.coop, options.pvp);
             window.setVisible(true);
         });
     }
@@ -131,7 +133,8 @@ public final class Main {
     private static void terminal(MapRotation maps, Options options) throws IOException, InterruptedException {
         Thread.currentThread().setName("player-action");
         GameEngine engine = new GameEngine(maps.current().map(), new Random(options.seed), System::nanoTime);
-        engine.configure(options.coop, options.kick);
+        engine.configure(options.coop);
+        engine.configurePvp(options.pvp);
         CommandQueue<Integer> queue = new CommandQueue<>(256);
         try (HighScoreRecorder scores = new HighScoreRecorder(options.scores);
              SoundPlayer sound = SoundPlayer.system(options.sound);
@@ -142,8 +145,8 @@ public final class Main {
             PrintWriter output = console == null ? new PrintWriter(System.out, false, Charset.defaultCharset())
                     : console.writer();
             TerminalRenderer renderer = new TerminalRenderer(output, console != null,
-                    () -> new TerminalRenderer.MenuInfo(engine.cooperative(), engine.kickEnabled(), scores.top(),
-                            maps.current().name(), sound.enabled()));
+                    () -> new TerminalRenderer.MenuInfo(engine.cooperative(), scores.top(),
+                            maps.current().name(), sound.enabled(), engine.pvp()));
             Thread keyboard = new Thread(new KeyboardReader(input, queue), "input-reader");
             keyboard.setDaemon(true);
             keyboard.start();

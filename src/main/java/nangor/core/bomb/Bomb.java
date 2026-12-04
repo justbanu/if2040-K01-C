@@ -19,6 +19,7 @@ public abstract class Bomb extends Entity {
     private long releaseAt = Long.MAX_VALUE;
     private Direction sliding;
     private long nextSlide;
+    private long kickerId;
 
     protected Bomb(long id, Player owner, int range, BombType type) {
         super(id, owner.position());
@@ -46,9 +47,17 @@ public abstract class Bomb extends Entity {
     public Direction slideDirection() { return sliding; }
 
     public void kick(Direction direction, long now) {
+        kick(direction, now, 0);
+    }
+
+    /** Mencatat penendang agar bomb tahu pemain mana yang boleh dilewati (aturan kick PvP). */
+    public void kick(Direction direction, long now, long kicker) {
+        kickerId = kicker;
         sliding = direction;
         nextSlide = now + SLIDE_MILLIS;
     }
+
+    public long kickerId() { return kickerId; }
 
     public boolean slideDue(long now) { return armed && sliding != null && now >= nextSlide; }
 

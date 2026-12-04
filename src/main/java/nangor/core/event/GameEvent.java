@@ -15,5 +15,9 @@ public sealed interface GameEvent {
     record EnemyDefeated(String name, int points) implements GameEvent { }
     record PlayerDamaged(long playerId, int livesLeft) implements GameEvent { }
     record PowerUpCollected(long playerId, PowerUpType type) implements GameEvent { }
-    record GameEnded(GameState result, int score, boolean cooperative) implements GameEvent { }
+    record GameEnded(GameState result, int score, boolean cooperative, boolean pvp) implements GameEvent {
+        public GameEnded(GameState result, int score, boolean cooperative) {
+            this(result, score, cooperative, false);
+        }
+    }
 }

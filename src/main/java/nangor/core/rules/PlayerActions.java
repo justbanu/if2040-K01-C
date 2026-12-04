@@ -13,14 +13,15 @@ public final class PlayerActions {
     private final BombSystem bombs;
     private final DamageSystem damage;
     private final PickupService pickups;
-    private final boolean kickEnabled;
+    /** Hanya di PvP pemain saling menghalangi; di co-op pemain boleh menempati tile yang sama. */
+    private final boolean pvp;
 
-    PlayerActions(World world, BombSystem bombs, DamageSystem damage, PickupService pickups, boolean kickEnabled) {
+    PlayerActions(World world, BombSystem bombs, DamageSystem damage, PickupService pickups, boolean pvp) {
         this.world = world;
         this.bombs = bombs;
         this.damage = damage;
         this.pickups = pickups;
-        this.kickEnabled = kickEnabled;
+        this.pvp = pvp;
     }
 
     public void move(Player player, Direction direction) {
@@ -29,12 +30,13 @@ public final class PlayerActions {
         }
         player.face(direction);
         Position next = player.position().step(direction);
-        if (!world.walkable(next) || world.playerAt(next) != null) {
+        if (!world.walkable(next) || pvp && world.playerAt(next) != null) {
             return;
         }
         Bomb obstacle = world.bombAt(next);
         if (obstacle != null) {
-            if (kickEnabled && bombs.kick(obstacle, direction)) {
+            // Bomb Kick selalu aktif.
+            if (bombs.kick(obstacle, direction, player)) {
                 player.startMoveCooldown(world.now());
             }
             return;
@@ -68,7 +70,7 @@ public final class PlayerActions {
 
     public void shield(Player player) {
         if (player.alive() && player.activateShield(world.now())) {
-            world.announce("Perisai aktif 2 detik; cooldown 12 detik.");
+            world.announce("Perisai aktif 2 detik; cooldown " + player.shieldCooldownMillis() / 1000 + " detik.");
         }
     }
 }

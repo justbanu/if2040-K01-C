@@ -194,9 +194,9 @@ def engine(c, x, y):
     c.line(x + 150, y - 20, x + 190, y - 20)
     row -= s + 30
     c.line(x + 75, row + 30, x + 75, row)
-    box(c, x, row, 150, "rules.*", ["PlayerActions, BombSystem", "ExplosionSystem, DamageSystem", "RespawnService, PickupService", "GameRules, EnemyEnvironment"])
+    box(c, x, row, 150, "rules.*", ["PlayerActions, BombSystem", "ExplosionSystem, DamageSystem", "RespawnService, PickupService", "GameRules, EnemyEnvironment", "PvpRules, PowerUpSpawner"])
     box(c, x + 190, row, 150, "map.*", ["MapDefinition, MapLoader", "Pathfinder, Position, Block", "generator.RandomMapGenerator", "generator.Difficulty"])
-    return row - 72
+    return row - 84
 
 
 def behaviour(c, x, y):
@@ -246,14 +246,14 @@ def booklet():
     d.start("MANUAL", "Mulai bermain")
     d.para("Kebutuhan: <b>JDK 17+</b> dan <b>Maven 3.9</b>. Dari folder proyek:")
     d.table([["Perintah", "Fungsi"], ["make build", "membuat target/nangor-blast.jar"], ["make test", "menjalankan tes JUnit"],
-             ["make run", "mode terminal (JLine)"], ["make gui", "mode GUI (Swing)"], ["make web", "menyiapkan edisi browser"]], [0.35, 0.65])
+             ["make run", "mode terminal (JLine)"], ["make gui", "mode GUI (Swing)"], ["make pvp", "mode terminal PvP"], ["make web", "menyiapkan edisi browser"]], [0.35, 0.65])
     d.head("Opsi")
-    d.para("--gui, --plain, --coop, --no-kick, --mute, --map FILE, --random mudah|normal|sulit, --config DIR, --scores FILE, --seed N")
+    d.para("--gui, --plain, --coop atau --pvp, --mute, --map FILE, --random mudah|normal|sulit, --config DIR, --scores FILE, --seed N")
     d.head("Menu terminal")
-    d.para("1 mulai, 2 cara bermain, 3 keluar, C co-op, K Bomb Kick, G ganti map, S suara.")
+    d.para("1 mulai, 2 cara bermain, 3 keluar, C co-op, V PvP (tidak bisa aktif bersamaan), G ganti map, S suara.")
     d.head("Kontrol")
     d.table([["Aksi", "Pemain 1", "Pemain 2"], ["Gerak", "WASD (di terminal sendirian: juga panah)", "panah"],
-             ["Pasang bomb", "Spasi / B", "Enter"], ["Jenis bomb", "1, 2 atau E, 3", "J, K, L"], ["Detonasi remote", "Q", "/"],
+             ["Pasang bomb", "Spasi", "Enter"], ["Jenis bomb", "1, 2 atau E, 3", "J, K, L"], ["Detonasi remote", "Q", "/"],
              ["Perisai", "V (terminal), Shift (GUI)", "C (terminal), Ctrl (GUI)"], ["Jeda", "P (GUI juga Escape)", ""],
              ["Suara", "S di menu terminal, M di GUI", ""]], [0.25, 0.45, 0.30])
     d.para("Saat jeda di terminal: P lanjut, R restart, M menu, Q keluar. Di GUI pakai tombol pada panel jeda.")
@@ -285,11 +285,12 @@ def booklet():
 
     d.start("BONUS", "Lebih dari wajib")
     d.table([["Bonus", "Isi"], ["B01 GUI", "Swing dengan intro, menu, HUD, sprite, partikel; model-view-controller"],
-             ["B02 Bomb Kick", "tendang bomb; meluncur sampai terhalang; fuse tetap"],
+             ["B02 Bomb Kick", "selalu aktif; tendang bomb; meluncur sampai terhalang; fuse tetap"],
              ["B03 Map Maker", "edit, urungkan, validasi, simpan/muat, pakai, dan map acak"],
-             ["B04 Co-op", "dua pemain; nyawa dan power-up personal; skor dan timer bersama"],
+             ["B04 Co-op", "dua pemain; nyawa dan bomb personal; power-up dibagi ke keduanya; skor dan timer bersama; boleh bertumpuk"],
              ["B05 Pattern", "Strategy, Factory Method, Command, State, Observer (+ Memento)"],
-             ["Kreativitas", "perisai aktif, map acak 3 tingkat, efek suara sintesis, high score, edisi browser"]], [0.25, 0.75])
+             ["Kreativitas", "mode PvP, perisai aktif, map acak 3 tingkat, efek suara sintesis, high score, edisi browser"]], [0.25, 0.75])
+    d.para("<b>Mode PvP</b> (--pvp, V di menu terminal, atau checkbox di GUI): dua pemain di arena tanpa enemy. Pemain terakhir yang hidup menang. Kena damage tidak respawn, langsung kebal. Kapasitas bomb 3; power-up muncul acak tiap 5-8 detik (maks 3); perisai cooldown 18 s, dipangkas saat menahan ledakan (Normal 3 s, Pumped 1 s, Remote 0); Normal Bomb yang ditendang meledak saat mencapai lawan.", 9)
     d.image("editor.png", 200)
     d.para("Map acak tersedia di Map Maker, menu terminal (G), dan opsi --random. Seed yang sama menghasilkan map yang sama.", 9)
 

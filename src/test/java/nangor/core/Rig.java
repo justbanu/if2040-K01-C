@@ -44,9 +44,9 @@ final class Rig {
         return rig;
     }
 
-    static Rig bonus(boolean cooperative, boolean kick) {
+    static Rig bonus(boolean cooperative) {
         Rig rig = new Rig();
-        rig.game.configure(cooperative, kick);
+        rig.game.configure(cooperative);
         rig.send(GameCommand.Action.START);
         rig.killEnemies();
         return rig;

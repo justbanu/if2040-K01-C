@@ -1,4 +1,4 @@
-.PHONY: build test run gui web smoke docs clean
+.PHONY: build test run gui pvp web smoke docs clean
 
 JAR := target/nangor-blast.jar
 PYTHON ?= python3
@@ -14,6 +14,9 @@ run: build
 
 gui: build
 	java -jar $(JAR) --gui
+
+pvp: build
+	java -jar $(JAR) --pvp
 
 web: build
 	cp $(JAR) web/nangor-blast.jar

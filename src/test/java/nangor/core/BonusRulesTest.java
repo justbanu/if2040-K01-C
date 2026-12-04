@@ -19,7 +19,7 @@ class BonusRulesTest {
 
     @Test
     void kickedBombSlidesKeepsFuseAndStopsAtWall() {
-        Rig r = Rig.bonus(false, true);
+        Rig r = Rig.bonus(false);
         Bomb bomb = r.addBomb(BombType.NORMAL, r.player(), at(2, 1));
         r.player().moveTo(at(3, 1));
         r.move(Direction.LEFT);
@@ -37,7 +37,7 @@ class BonusRulesTest {
 
     @Test
     void slideStopsAtBlockBombAndPlayer() {
-        Rig r = Rig.bonus(true, true);
+        Rig r = Rig.bonus(true);
         Bomb bomb = r.addBomb(BombType.REMOTE, r.player(), at(1, 1));
         r.player().moveTo(at(1, 2));
         r.second().moveTo(at(2, 1));
@@ -58,7 +58,7 @@ class BonusRulesTest {
 
     @Test
     void slidingIntoFlameChains() {
-        Rig r = Rig.bonus(false, true);
+        Rig r = Rig.bonus(false);
         Bomb moving = r.addBomb(BombType.REMOTE, r.player(), at(1, 1));
         r.player().moveTo(at(1, 2));
         r.explode(r.addBomb(BombType.NORMAL, r.player(), at(3, 1)));
@@ -69,8 +69,8 @@ class BonusRulesTest {
     }
 
     @Test
-    void cooperativePlayersOwnTheirBombsAndPowerUps() {
-        Rig r = Rig.bonus(true, false);
+    void cooperativePlayersOwnTheirBombsButSharePowerUps() {
+        Rig r = Rig.bonus(true);
         Player p2 = r.second();
         assertNotEquals(r.player().position(), p2.position());
         p2.moveTo(at(3, 1));
@@ -80,14 +80,26 @@ class BonusRulesTest {
         assertEquals(2, r.world().bombs().size());
         r.move(Direction.RIGHT);
         assertTrue(r.player().remoteUnlocked());
-        assertFalse(p2.remoteUnlocked());
+        assertTrue(p2.remoteUnlocked(), "co-op: power-up dibagi ke kedua pemain");
         second(r, new GameCommand.Move(Direction.LEFT));
-        assertEquals(at(3, 1), p2.position(), "pemain tidak bertumpuk");
+        assertEquals(at(2, 1), p2.position(), "co-op: pemain boleh menempati tile yang sama");
+    }
+
+    @Test
+    void sharedHeartDoesNotReviveDeadPartner() {
+        Rig r = Rig.bonus(true);
+        for (int i = 0; i < 3; i++) {
+            r.second().loseLife(r.world().now());
+        }
+        r.world().powerUps().put(at(2, 1), PowerUpType.HEART);
+        r.move(Direction.RIGHT);
+        assertEquals(4, r.player().lives());
+        assertEquals(0, r.second().lives());
     }
 
     @Test
     void remoteDetonationOnlyAffectsOwnBombs() {
-        Rig r = Rig.bonus(true, false);
+        Rig r = Rig.bonus(true);
         r.player().collect(PowerUpType.REMOTE);
         r.player().moveTo(at(5, 3));
         Bomb mine = r.addBomb(BombType.REMOTE, r.player(), at(1, 1));
@@ -99,7 +111,7 @@ class BonusRulesTest {
 
     @Test
     void survivorCanWinAndBothDeadLoses() {
-        Rig r = Rig.bonus(true, false);
+        Rig r = Rig.bonus(true);
         for (int i = 0; i < 3; i++) {
             r.player().loseLife(r.world().now());
         }
@@ -109,7 +121,7 @@ class BonusRulesTest {
         r.advance(10);
         assertEquals(GameState.WIN, r.game.state());
 
-        Rig loss = Rig.bonus(true, false);
+        Rig loss = Rig.bonus(true);
         for (Player p : loss.world().players()) {
             for (int i = 0; i < 3; i++) {
                 p.loseLife(loss.world().now());
@@ -121,7 +133,7 @@ class BonusRulesTest {
 
     @Test
     void shieldIsPersonalAndHasCooldown() {
-        Rig r = Rig.bonus(true, false);
+        Rig r = Rig.bonus(true);
         Player p2 = r.second();
         second(r, GameCommand.BombAction.SHIELD);
         assertTrue(p2.invulnerable(r.world().now()));
