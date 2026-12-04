@@ -126,9 +126,11 @@ public final class MapLoader {
         if (find(rows, 'D').isEmpty() || find(rows, 'R').isEmpty()) {
             throw new MapValidationException("Green Garden memerlukan D dan R");
         }
+        Position playerSpawn = players.get(0);
+        Position bossSpawn = bosses.get(0);
         try {
             Position remote = position(settings.getProperty("remote"));
-            Arena arena = arena(settings.getProperty("arena", ""), bosses.get(0));
+            Arena arena = arena(settings.getProperty("arena", ""), bossSpawn);
             if (!MapDefinition.inside(remote) || symbol(rows, remote) != '.') {
                 throw new IllegalArgumentException("Remote Detonator harus di tile kosong");
             }
@@ -137,14 +139,19 @@ public final class MapLoader {
                 enemies.add(enemy(rows, settings.getProperty("enemy." + i, ""), spawns.get(i), i));
             }
             List<Position> targets = new ArrayList<>(spawns);
-            targets.addAll(List.of(bosses.get(0), exits.get(0), remote));
-            if (!reachable(rows, players.get(0), true).containsAll(targets)) {
+            targets.addAll(List.of(bossSpawn, exits.get(0), remote));
+            Set<Position> reachableAfterBreaking = reachable(rows, playerSpawn, true);
+            if (!reachableAfterBreaking.containsAll(targets)) {
                 throw new IllegalArgumentException("Spawn/boss/exit/Remote tidak dapat dicapai setelah D/R dihancurkan");
             }
-            if (!reachable(rows, players.get(0), false).contains(remote)) {
+            if (Pathfinder.nearest(playerSpawn, p -> !p.equals(bossSpawn) && reachableAfterBreaking.contains(p),
+                    arena::contains).isEmpty()) {
+                throw new IllegalArgumentException("Pemain harus bisa masuk arena tanpa melewati tile spawn Draco");
+            }
+            if (!reachable(rows, playerSpawn, false).contains(remote)) {
                 throw new IllegalArgumentException("Remote jaminan harus dapat dicapai tanpa menghancurkan block");
             }
-            return new MapDefinition(rows, players.get(0), bosses.get(0), exits.get(0), remote, enemies, arena, Map.of());
+            return new MapDefinition(rows, playerSpawn, bossSpawn, exits.get(0), remote, enemies, arena, Map.of());
         } catch (IllegalArgumentException e) {
             throw new MapValidationException("Konfigurasi map tidak valid: " + e.getMessage(), e);
         }

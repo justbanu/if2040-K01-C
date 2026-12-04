@@ -59,6 +59,31 @@ class MapLoaderTest {
     }
 
     @Test
+    void rejectsArenaContainingOnlyTheBoss() throws Exception {
+        Properties p = settings();
+        p.setProperty("arena", "10,7,10,7");
+        rejects(rows(), p);
+    }
+
+    @Test
+    void rejectsArenaThatCanOnlyBeEnteredThroughTheBoss() throws Exception {
+        Properties p = settings();
+        p.setProperty("arena", "10,6,10,7");
+        List<String> walled = rows();
+        walled.set(6, "#.E.D...##.#.#");
+        rejects(walled, p);
+    }
+
+    @Test
+    void acceptsArenaAccessibleAfterBreakingABlock() throws Exception {
+        Properties p = settings();
+        p.setProperty("arena", "10,7,11,7");
+        List<String> blocked = rows();
+        blocked.set(7, "#.###.#...BR.#");
+        assertEquals(new Arena(10, 7, 11, 7), MapLoader.parse(blocked, p).arena());
+    }
+
+    @Test
     void rejectsBadSettings() throws Exception {
         for (String[] change : new String[][] {{"remote", "0,0"}, {"enemy.0", "PATROL;9,3;7,3"},
                 {"arena", "0,0,3,3"}, {"enemy.0", "ALIEN;9,3;8,3"}}) {
