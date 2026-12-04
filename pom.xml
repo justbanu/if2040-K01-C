@@ -52,6 +52,7 @@
           <include>config/green-garden.properties</include>
           <include>config/pvp-arena.map</include>
           <include>assets/*.png</include>
+          <include>assets/*.wav</include>
           <include>assets/font/*.ttf</include>
           <include>assets/font/*.txt</include>
         </includes>

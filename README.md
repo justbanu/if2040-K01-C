@@ -37,7 +37,7 @@ dua pemain co-op, atau dua pemain PvP di arena terpisah.
 | `--pvp` | dua pemain saling melawan di arena PvP |
 | `--map FILE` | muat map buatan Map Maker |
 | `--random LEVEL` | mulai dengan map acak |
-| `--mute` | tanpa suara |
+| `--mute` | tanpa musik dan efek suara |
 | `--config DIR` | muat `green-garden.map` dan `green-garden.properties` dari folder lain |
 | `--scores FILE` | lokasi file high score (bawaan `config/highscores.txt`) |
 | `--seed NUMBER` | mengulang urutan acak (drop, Draco, map acak) |
@@ -69,7 +69,7 @@ dua pemain co-op, atau dua pemain PvP di arena terpisah.
 | Kreativitas: PvP | `make pvp`; lihat [Mode PvP](#mode-pvp) untuk aturan yang bisa didemokan |
 | B05 Design pattern | lihat tabel di bawah |
 | Kreativitas: perisai | `V`/`C` (terminal) atau `Shift`/`Ctrl` (GUI) |
-| Kreativitas: suara | aktif otomatis; `S` di menu terminal atau `M` di GUI |
+| Kreativitas: suara | musik latar `assets/bgm.wav` berulang dan efek suara; `S` di menu terminal atau `M` di GUI untuk mute |
 | Kreativitas: high score | mainkan sampai WIN atau LOSE; skor tampil di menu |
 | Kreativitas: web | `make web`, lalu `npx http-server web` dan buka alamat yang dicetak |
 
@@ -150,7 +150,7 @@ terjangkau. Validator map kampanye tidak berubah. Skor PvP tidak masuk high scor
     ├── runtime              thread, antrean input, pemetaan tombol, high score, pilihan map
     ├── terminal             JLine dan tampilan teks
     ├── gui                  Swing, termasuk Map Maker
-    └── audio                efek suara (javax.sound)
+    └── audio                musik latar dan efek suara (javax.sound)
 
 Arah ketergantungan: `terminal`, `gui`, `audio`, dan `runtime` memakai `core`; `core` tidak mengenal mereka.
 Class diagram: [doc/class-diagram.pdf](doc/class-diagram.pdf).

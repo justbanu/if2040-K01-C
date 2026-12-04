@@ -19,13 +19,19 @@ public final class SoundPlayer implements Consumer<GameEvent>, AutoCloseable {
     private static final long JOIN_MILLIS = 500;
 
     private final AudioSink sink;
+    private final LoopingMusic music;
     private final BlockingQueue<SoundEffect> pending = new ArrayBlockingQueue<>(QUEUE);
     private final Thread thread;
     private volatile boolean enabled;
     private volatile boolean broken;
 
     public SoundPlayer(AudioSink sink, boolean enabled) {
+        this(sink, enabled, null);
+    }
+
+    private SoundPlayer(AudioSink sink, boolean enabled, LoopingMusic music) {
         this.sink = sink;
+        this.music = music;
         this.enabled = enabled;
         thread = new Thread(this::run, "audio");
         thread.setDaemon(true);
@@ -34,7 +40,7 @@ public final class SoundPlayer implements Consumer<GameEvent>, AutoCloseable {
 
     /** Pemutar yang memakai perangkat audio komputer. */
     public static SoundPlayer system(boolean enabled) {
-        return new SoundPlayer(new LineSink(), enabled);
+        return new SoundPlayer(new LineSink(), enabled, new LoopingMusic(enabled));
     }
 
     public boolean enabled() { return enabled && !broken; }
@@ -43,6 +49,9 @@ public final class SoundPlayer implements Consumer<GameEvent>, AutoCloseable {
     public boolean toggle() {
         enabled = !enabled;
         pending.clear();
+        if (music != null) {
+            music.setEnabled(enabled());
+        }
         return enabled();
     }
 
@@ -101,5 +110,8 @@ public final class SoundPlayer implements Consumer<GameEvent>, AutoCloseable {
             Thread.currentThread().interrupt();
         }
         sink.close();
+        if (music != null) {
+            music.close();
+        }
     }
 }

@@ -162,7 +162,7 @@ public final class GameWindow extends JFrame {
         };
         pauseOverlay.setOpaque(false);
         pauseOverlay.addMouseListener(new java.awt.event.MouseAdapter() { });
-        JPanel panel = new JPanel(new java.awt.GridLayout(6, 1, 0, 8)) {
+        JPanel panel = new JPanel(new java.awt.GridLayout(6, 1, 0, 2)) {
             @Override protected void paintComponent(java.awt.Graphics graphics) {
                 var g = (java.awt.Graphics2D) graphics.create();
                 try {
@@ -174,7 +174,7 @@ public final class GameWindow extends JFrame {
         panel.setOpaque(false); panel.setBorder(BorderFactory.createEmptyBorder(30, 40, 32, 40));
         panel.setPreferredSize(new Dimension(420, 470));
         pauseTitle.setFont(GameAssets.font(26f)); pauseTitle.setForeground(Theme.TEXT); panel.add(pauseTitle);
-        pauseTitle.setBorder(BorderFactory.createEmptyBorder(16, 0, 0, 0));
+        pauseTitle.setBorder(BorderFactory.createEmptyBorder(48, 0, 0, 0));
         endScores.setFont(GameAssets.font(18f)); endScores.setForeground(Theme.TEXT); panel.add(endScores);
         panel.add(resume); panel.add(restart);
         panel.add(GameTheme.woodenButton("Cara Bermain", controller::help));
