@@ -281,7 +281,7 @@ public final class GameWindow extends JFrame {
                 + "Bomb Kick (selalu aktif): bergerak ke arah bomb; bomb meluncur sampai terhalang.\n"
                 + "Perisai: kebal 2 s, cooldown 12 s. Pause membekukan cooldown.\n\n"
                 + "+ kapasitas | f jangkauan | s kecepatan | r remote | h nyawa\n"
-                + "Co-op: power-up dibagi ke kedua pemain; skor/timer bersama; ledakan dapat\n"
+                + "Co-op: power-up hanya untuk pengambil; skor/timer bersama; ledakan dapat\n"
                 + "melukai kedua pemain; pemain boleh menempati tile yang sama. LOSE jika\n"
                 + "keduanya habis nyawa atau waktu habis.\n"
                 + "PvP: arena tanpa enemy, pemain saling menghalangi, yang terakhir hidup menang.\n\n"

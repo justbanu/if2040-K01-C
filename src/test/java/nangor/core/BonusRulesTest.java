@@ -69,7 +69,7 @@ class BonusRulesTest {
     }
 
     @Test
-    void cooperativePlayersOwnTheirBombsButSharePowerUps() {
+    void cooperativePlayersOwnTheirBombsAndPowerUps() {
         Rig r = Rig.bonus(true);
         Player p2 = r.second();
         assertNotEquals(r.player().position(), p2.position());
@@ -80,13 +80,17 @@ class BonusRulesTest {
         assertEquals(2, r.world().bombs().size());
         r.move(Direction.RIGHT);
         assertTrue(r.player().remoteUnlocked());
-        assertTrue(p2.remoteUnlocked(), "co-op: power-up dibagi ke kedua pemain");
+        assertFalse(p2.remoteUnlocked());
+        assertFalse(r.world().powerUps().containsKey(at(2, 1)));
+        r.world().powerUps().put(at(2, 1), PowerUpType.HEART);
         second(r, new GameCommand.Move(Direction.LEFT));
         assertEquals(at(2, 1), p2.position(), "co-op: pemain boleh menempati tile yang sama");
+        assertEquals(4, p2.lives());
+        assertEquals(3, r.player().lives());
     }
 
     @Test
-    void sharedHeartDoesNotReviveDeadPartner() {
+    void heartDoesNotReviveDeadPartner() {
         Rig r = Rig.bonus(true);
         for (int i = 0; i < 3; i++) {
             r.second().loseLife(r.world().now());

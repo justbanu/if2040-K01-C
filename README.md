@@ -94,8 +94,8 @@ lain (begitu juga checkbox di GUI).
 - Bomb: Normal (fuse 3 s), Pumped (4,5 s, jangkauan +2, damage boss 2, menghancurkan `R`), Remote (tanpa fuse,
   perlu `r`). Ledakan 0,5 s ke empat arah, dengan chain reaction.
 - Block: `#` permanen, `D` rapuh (30% menjatuhkan power-up), `R` hanya hancur oleh Pumped.
-- Power-up: `+` kapasitas, `f` jangkauan, `s` kecepatan, `r` remote, `h` nyawa. Pada co-op, power-up yang
-  diambil satu pemain juga berlaku untuk pemain lain yang masih hidup; pada PvP hanya untuk pengambilnya.
+- Power-up: `+` kapasitas, `f` jangkauan, `s` kecepatan, `r` remote, `h` nyawa. Efek berlaku hanya untuk
+  pemain yang mengambilnya.
 - Jenis power-up yang muncul hanya yang masih berguna (`PowerUpPool`): Bomb Up, Fire Up, dan Speed Up tidak
   muncul lagi bila sudah maksimal untuk semua pemain yang hidup; Remote paling banyak satu per ronde (Remote
   bawaan map ikut dihitung) dan hanya bila masih ada pemain yang belum memilikinya; Heart selalu bisa muncul.
@@ -129,7 +129,7 @@ terjangkau. Validator map kampanye tidak berubah. Skor PvP tidak masuk high scor
 | B01 GUI | intro, menu, HUD, sprite, partikel; `GameController` (controller), `GameWindow`/`SwingRenderer` (view), `GameEngine` (model) |
 | B02 Bomb Kick | selalu aktif; bomb meluncur 100 ms per tile sampai terhalang block, bomb, enemy, atau pemain; fuse tetap |
 | B03 Map Maker | edit, urungkan (100 langkah), validasi, simpan/muat atomik, pakai, map acak 3 tingkat |
-| B04 Local Multiplayer | nyawa dan bomb personal; power-up dibagi ke kedua pemain (pemain yang habis nyawa tidak ikut); skor dan timer bersama; pemain boleh menempati tile yang sama; LOSE bila keduanya habis nyawa |
+| B04 Local Multiplayer | nyawa dan bomb personal; power-up hanya untuk pengambil; skor dan timer bersama; pemain boleh menempati tile yang sama; LOSE bila keduanya habis nyawa |
 | B05 Design Pattern | lima pola: Strategy, Factory Method, Command, State, Observer; Memento sebagai tambahan |
 | Kreativitas | mode PvP, perisai (2 s, cooldown 12 s; 18 s di PvP), map acak, efek suara sintesis tanpa berkas aset, lima skor terbaik, edisi browser |
 

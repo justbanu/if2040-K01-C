@@ -21,8 +21,8 @@ Lingkungan: Linux, OpenJDK 21.0.13, Maven 3.8.7.
 `PvpRulesTest` menguji validator map PvP, reset perisai per jenis bomb, kapasitas 3 dan slot yang kembali saat
 bomb meledak, damage tanpa respawn, kick Normal dan Pumped ke arah lawan, tabrakan antar pemain, batas
 kemunculan power-up, power-up yang tetap personal, kondisi menang, serta co-op dan PvP yang tidak bisa aktif
-bersamaan. Tes co-op di `BonusRulesTest` kini memastikan dua pemain co-op boleh menempati tile yang sama,
-power-up dibagi ke kedua pemain, dan Heart tidak menghidupkan pemain yang sudah habis nyawa.
+bersamaan. Setelah perbaikan B04, tes co-op di `BonusRulesTest` memastikan dua pemain boleh menempati tile yang
+sama, Remote dan Heart hanya berlaku untuk pengambil, dan Heart tidak menghidupkan pemain yang sudah habis nyawa.
 `TerminalGameTest` memastikan hanya Spasi yang memasang bomb untuk P1.
 
 Aturan `PowerUpPool`: `PlayerAndBombRulesTest` memastikan block tidak menjatuhkan Remote kedua dan hanya

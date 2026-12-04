@@ -9,8 +9,7 @@ import nangor.core.world.World;
 /**
  * Memilih jenis power-up yang masih berguna pada ronde ini, untuk drop dari block maupun spawn PvP.
  * <ul>
- *   <li>Bomb Up, Fire Up, Speed Up: peluang 0 bila statnya sudah maksimal untuk semua pemain yang hidup
- *       (single-player: satu pemain; co-op: efeknya dibagi; PvP: kedua pemain masing-masing).</li>
+ *   <li>Bomb Up, Fire Up, Speed Up: peluang 0 bila statnya sudah maksimal untuk semua pemain yang hidup.</li>
  *   <li>Remote: paling banyak muncul sekali per ronde (Remote jaminan pada map ikut dihitung), dan hanya bila
  *       masih ada pemain hidup yang belum memilikinya.</li>
  *   <li>Heart: selalu mungkin, sehingga pada akhirnya hanya Heart yang muncul.</li>

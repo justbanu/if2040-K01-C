@@ -30,7 +30,7 @@ public final class Session {
         boolean pvp = map.pvp();
         world = new World(map, random);
         RespawnService respawn = new RespawnService(world);
-        PickupService pickups = new PickupService(world, events, cooperative && !pvp);
+        PickupService pickups = new PickupService(world, events);
         damage = new DamageSystem(world, respawn, pickups, events, pvp);
         PowerUpPool pool = new PowerUpPool(world);
         explosions = new ExplosionSystem(world, events, pool);

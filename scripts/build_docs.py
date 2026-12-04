@@ -288,7 +288,7 @@ def booklet():
     d.table([["Bonus", "Isi"], ["B01 GUI", "Swing dengan intro, menu, HUD, sprite, partikel; model-view-controller"],
              ["B02 Bomb Kick", "selalu aktif; tendang bomb; meluncur sampai terhalang; fuse tetap"],
              ["B03 Map Maker", "edit, urungkan, validasi, simpan/muat, pakai, dan map acak"],
-             ["B04 Co-op", "dua pemain; nyawa dan bomb personal; power-up dibagi ke keduanya; skor dan timer bersama; boleh bertumpuk"],
+             ["B04 Co-op", "dua pemain; nyawa dan bomb personal; power-up hanya untuk pengambil; skor dan timer bersama; boleh bertumpuk"],
              ["B05 Pattern", "Strategy, Factory Method, Command, State, Observer (+ Memento)"],
              ["Kreativitas", "mode PvP, perisai aktif, map acak 3 tingkat, efek suara sintesis, high score, edisi browser"]], [0.25, 0.75])
     d.para("<b>Mode PvP</b> (--pvp, V di menu terminal, atau checkbox di GUI): dua pemain di arena tanpa enemy. Pemain terakhir yang hidup menang. Kena damage tidak respawn, langsung kebal. Kapasitas bomb 3; power-up muncul acak tiap 5-8 detik (maks 3, tanpa Bomb Up); perisai cooldown 18 s, dipangkas saat menahan ledakan (Normal 3 s, Pumped 1 s, Remote 0); Normal Bomb yang ditendang meledak saat mencapai lawan.", 9)

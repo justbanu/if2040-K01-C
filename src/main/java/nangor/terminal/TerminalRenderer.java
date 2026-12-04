@@ -41,7 +41,7 @@ public final class TerminalRenderer implements Renderer {
              .append("  Q Detonate    P Pause    Saat jeda: P lanjut, R restart, M menu, Q keluar\n\n")
              .append("  V Perisai (2 dtk; cooldown 12 dtk). Bomb Kick (selalu aktif): gerak ke bomb.\n")
              .append("  Co-op: P2 panah, Enter bomb, J/K/L jenis, / remote, C perisai.\n")
-             .append("  Co-op: power-up dibagi ke kedua pemain; pemain boleh bertumpuk.\n")
+             .append("  Co-op: power-up hanya untuk pengambil. Pemain boleh bertumpuk.\n")
              .append("  PvP (V di menu): kontrol sama dengan co-op; pemain terakhir yang hidup menang.\n\n")
              .append("BOMB DAN BOSS\n")
              .append("  Normal: 3 dtk. Pumped: 4,5 dtk, jangkauan +2, merusak R.\n")
