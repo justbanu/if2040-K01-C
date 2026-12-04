@@ -111,6 +111,7 @@ lain (begitu juga checkbox di GUI).
 ## Mode PvP
 Dua pemain saling melawan di `config/pvp-arena.map` (14 x 10, tanpa enemy, Draco, maupun exit). P1 mulai di
 (1,1) dan P2 di (12,8), dihitung dari 0. Kontrol sama dengan co-op. Semua angka ada di `PvpRules`.
+Mode PvP memakai arena bawaan JAR. `--config` dan Map Maker berlaku untuk map kampanye.
 
 | Aturan | Isi |
 |---|---|
@@ -223,8 +224,17 @@ Mengikuti pembagian pada README repo kelompok saat Milestone 1.
 
 ## Pengujian
 `make test`: aturan player dan bomb, Draco, validasi map, skor, alur game, bonus, aturan PvP, thread paralel, terminal,
-GUI tanpa layar, suara dengan perangkat tiruan, map acak (200 seed per tingkat), dan satu campaign sampai
-menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
+GUI tanpa layar, efek suara dengan perangkat tiruan, map acak (200 seed per tingkat), dan satu campaign sampai
+menang.
+
+- **macOS.** Pemulihan mode terminal dan tombol kontrol setelah keluar sudah teruji. Setelah build ulang,
+  `make smoke` gagal pada pemeriksaan waktu karena tampilan pertama setelah restart menunjukkan `299s`,
+  sementara tes mengharapkan `300s`.
+- **Linux.** JUnit lulus dan arena PvP tampil dengan `--plain`. Uji pseudo-terminal `make smoke` gagal saat
+  keluar dari game (`Game did not exit`).
+- Hasil uji terminal di WSL dan Windows serta uji edisi web di browser belum tercatat.
+
+Lihat [catatan pengujian](doc/testing.md) untuk rinciannya.
 
 ## CI dan web
 - `.github/workflows/ci.yml`: build dan tes pada setiap pull request dan push selain `main`.
@@ -245,11 +255,9 @@ menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
   masing-masing mencapai batas.
 
 ## Keterbatasan
-- Terminal dan suara baru diuji di macOS; Linux, WSL, dan Windows belum.
-- Edisi web belum diuji di browser pada versi ini.
-- Setelah keluar dari mode terminal, mode terminal kembali seperti semula, tetapi JLine tidak menulis ulang
-  kecepatan pty (`stty` dapat menampilkan 0 baud pada macOS).
-- Validasi map memeriksa keterjangkauan, bukan jaminan dapat dimenangkan dalam 300 detik.
-- Teks status panjang di footer GUI dapat terpotong.
-- Dua pemain pada satu keyboard dapat terkena ghosting.
-- Map PvP selalu diambil dari JAR; `--config` dan Map Maker tidak mengubahnya.
+- Kecepatan pseudo-terminal berada di luar cakupan pemulihan atribut JLine. Di macOS, `stty` dapat menampilkan
+  `0 baud` setelah keluar.
+- Validasi map kampanye mencakup keterjangkauan. Kemungkinan menang dalam 300 detik berada di luar cakupan validasi.
+- Pesan status di bagian bawah GUI tampil dalam satu baris dan dapat terpotong jika terlalu panjang.
+- Saat dua pemain memakai satu keyboard, beberapa kombinasi tombol yang ditekan bersamaan dapat tidak terbaca
+  karena ghosting.
