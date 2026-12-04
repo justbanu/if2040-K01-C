@@ -34,7 +34,7 @@ jobs:
       - name: Prepare GitHub Pages site
         run: |
           mkdir -p _site
-          cp web/index.html _site/index.html
+          cp .github/pages/index.html _site/index.html
           cp target/nangor-blast.jar _site/nangor-blast.jar
           touch _site/.nojekyll
 

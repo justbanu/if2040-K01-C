@@ -19,6 +19,8 @@ pvp: build
 	java -jar $(JAR) --pvp
 
 web: build
+	mkdir -p web
+	cp .github/pages/index.html web/index.html
 	cp $(JAR) web/nangor-blast.jar
 
 # Uji keyboard nyata pada pseudo-terminal (macOS/Linux, perlu Python 3).

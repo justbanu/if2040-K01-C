@@ -23,7 +23,7 @@ dua pemain co-op, atau dua pemain PvP di arena terpisah.
 | `make gui` | mode GUI |
 | `make pvp` | mode terminal, langsung memilih PvP |
 | `make smoke` | uji keyboard nyata pada pseudo-terminal (macOS/Linux) |
-| `make web` | menyalin JAR ke `web/` untuk edisi browser |
+| `make web` | menyiapkan `index.html` dan JAR di `web/` untuk edisi browser |
 | `make docs` | membuat ulang PDF di `doc/`, lihat [doc/README.md](doc/README.md) |
 | `make clean` | menghapus hasil build |
 
@@ -228,7 +228,7 @@ menang. Rincian dan batasnya: [doc/testing.md](doc/testing.md).
 
 ## CI dan web
 - `.github/workflows/ci.yml`: build dan tes pada setiap pull request dan push selain `main`.
-- `.github/workflows/pages.yml`: pada push ke `main`, build, tes, lalu publikasi `web/` ke GitHub Pages.
+- `.github/workflows/pages.yml`: pada push ke `main`, build, tes, lalu publikasi edisi browser ke GitHub Pages.
   Aktifkan dulu Settings, Pages, Source: "GitHub Actions". Edisi web memuat CheerpJ dari CDN.
 
 ## Interpretasi untuk hal yang tidak dirinci spesifikasi
